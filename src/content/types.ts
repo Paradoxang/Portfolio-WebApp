@@ -5,37 +5,29 @@ import type { Locale, RouteKey } from "@/i18n/locales";
  *
  * Una sola interfaz para los dos ficheros de contenido (`es.ts`, `en.ts`): si
  * a uno le falta una clave, TypeScript lo dice en el build y no un visitante en
- * producción. Aquí no hay iconos, ni rutas de assets, ni colores —eso es dato
- * neutro y vive en `src/data/site.ts`—; solo lo que un traductor tocaría.
+ * producción. Aquí no hay rutas de imágenes ni enlaces —eso es dato neutro y
+ * vive en `src/data/site.ts`—; solo lo que un traductor tocaría.
  *
- * Los textos con énfasis llevan `**así**`: el componente `Rich` lo convierte
- * en un `<strong>` (o en la clase que se le pida). Es la única marca que se
- * admite dentro de una cadena, y así el contenido sigue siendo texto plano.
+ * El orden sigue el de la página: la cabecera, las seis láminas del atlas, el
+ * pie y las dos páginas de texto.
+ *
+ * Los textos con énfasis llevan `**así**` y los pinta `Rich`.
  */
 
-export type ServiceId = "seo" | "ai" | "convert" | "protect";
-export type PlanId = "base" | "growth" | "shield";
-export type ProjectType = "web" | "fullstack" | "frontend" | "chatbot";
-export type ProjectSlug =
-  | "gem-eyes"
-  | "dr-adrian"
+/** Las cuatro piezas de la lámina IV. La clave es también el nombre de su render y de su modelo 3D. */
+export type PiezaId = "modulo" | "astrolabio" | "cristal" | "boveda";
+
+/** Las nueve páginas de la lámina V. La clave es el nombre de su captura. */
+export type ObraId =
+  | "kibou"
+  | "brinco"
+  | "perez-viera"
   | "calidoso"
-  | "vitalis"
+  | "gem-eyes"
   | "eco-muestreo"
   | "hotel-marea"
-  | "aurora"
-  | "integracion-ia"
-  | "crud-clientes";
-export type SkillGroupId = "backend" | "frontend" | "db" | "git" | "tools" | "soft";
-export type TimelineId = "dispatcher" | "degree" | "school";
-export type AnchorKey =
-  | "services"
-  | "plans"
-  | "telemetry"
-  | "showcase"
-  | "shield"
-  | "faq"
-  | "contact";
+  | "dr-adrian"
+  | "vitalis";
 
 export interface Seo {
   title: string;
@@ -47,11 +39,15 @@ export interface Faq {
   a: string;
 }
 
-export interface FormData {
-  name: string;
-  business: string;
-  plan: string;
-  message: string;
+/** Una ficha de la lámina V. `nota` solo la llevan las tres páginas sin publicar. */
+export interface ObraTexto {
+  tipo: string;
+  nombre: string;
+  /** Nombre corto: el que lleva su estrella en la constelación. */
+  corto: string;
+  texto: string;
+  nota?: string;
+  alt: string;
 }
 
 export interface Content {
@@ -64,189 +60,153 @@ export interface Content {
     ogImageAlt: string;
     /** Nombre del idioma, en el propio idioma. */
     langName: string;
-    /** Etiqueta del conmutador: el OTRO idioma, en el otro idioma. */
+    /** El OTRO idioma: sus dos letras para la cabecera y su nombre para el pie. */
+    switchShort: string;
     switchTo: string;
     switchAria: string;
   };
 
   routes: Record<RouteKey, { label: string }>;
-  anchors: Record<AnchorKey, string>;
 
-  contact: {
-    location: string;
-    whatsappMessage: string;
-    whatsappPlan: (plan: string) => string;
-    available: string;
-    availableShort: string;
-    timezone: string;
+  /** Mensajes con los que se abre WhatsApp. */
+  whatsapp: {
+    saludo: string;
+    diagnostico: string;
+    cotizacion: string;
   };
 
   nav: {
-    links: { key: RouteKey; anchor?: AnchorKey; label: string }[];
-    cta: string;
-    ctaShort: string;
-    open: string;
-    close: string;
-    navigation: string;
-    directContact: string;
-    whatsapp: string;
-    form: string;
     skip: string;
-    language: string;
+    homeAria: string;
+    mainAria: string;
+    servicios: string;
+    paginas: string;
+    cotiza: string;
+    sobreMi: string;
+    escribeme: string;
   };
 
-  footer: {
-    tagline: string;
-    navigation: string;
-    contact: string;
-    legal: string;
-    rights: string;
-    madeBy: string;
-    lightMode: { label: string; on: string; off: string };
+  /** El copiloto: lo que dice al tocarlo y la bitácora de dónde lo encontraste. */
+  astro: {
+    aria: string;
+    ariaAdios: string;
+    cuenta: (n: number, total: number) => string;
+    todas: string;
   };
 
-  hero: {
-    kicker: string;
-    /** Con `**palabra**` marcando la que lleva el brillo. */
-    h1: string;
-    ctaPrimary: string;
-    ctaSecondary: string;
-    credential: string;
-    railServices: string;
-    railPlans: string;
-    railPlansAria: string;
-    available: string;
-    nameSr: string;
-    hud: {
-      rows: { key: string; values: string[] }[];
-      bracket: string[];
-      ticker: string;
+  /** El matasellos de la oferta: sale en la portada y en el paso 2 de la lámina VI. */
+  sello: {
+    arriba: string;
+    abajo: string;
+    cifra: string;
+    pie: string;
+    /** Largo al que se ajusta el texto del arco de arriba, en unidades del sello. */
+    largoArriba: number;
+  };
+
+  l1: {
+    rotulo: string;
+    hud: string;
+    /** Dos renglones; `*así*` marca la palabra en naranja. */
+    h1: [string, string];
+    bajada: [string, string];
+    boton: string;
+    selloAria: string;
+    sigue: string;
+    pistaTacto: string;
+    pista3d: string;
+    rielAria: string;
+    riel: [string, string, string, string, string, string];
+  };
+
+  l2: {
+    rotulo: string;
+    h2: string;
+    tareas: string[];
+    remate: string;
+    folio: string;
+    sigue: string;
+  };
+
+  l3: {
+    rotulo: string;
+    h2: string;
+    p: string;
+    cintaA: string[];
+    cintaB: string[];
+    /** La misma lista, de corrido, para quien no ve las cintas. */
+    lector: string;
+    folio: string;
+    sigue: string;
+  };
+
+  l4: {
+    rotulo: string;
+    h2: string;
+    p: string;
+    piezas: Record<PiezaId, { nombre: string; que: string; texto: string }>;
+    modelo3d: string;
+    medio: (n: string, total: string) => string;
+    pista3d: string;
+    folio: string;
+    sigue: string;
+  };
+
+  l5: {
+    rotulo: string;
+    h2: string;
+    p: string;
+    anterior: string;
+    siguiente: string;
+    obras: Record<ObraId, ObraTexto>;
+    entrar: string;
+    folio: string;
+    sigue: string;
+  };
+
+  l6: {
+    rotulo: string;
+    h2: string;
+    p: string;
+    pasos: [{ h3: string; p: string }, { h3: string; p: string }, { h3: string; p: string }];
+    selloAria: string;
+    entra: {
+      h3: string;
+      lista: string[];
+      anterior: string;
+      siguiente: string;
+      pausar: string;
+      reanudar: string;
+      pistaRaton: string;
+      pistaTacto: string;
+      voz: (nombre: string, i: number, n: number) => string;
+      boton: string;
     };
+    autor: { alt: string; nombre: string; lugar: string; bio: string };
+    contesto: { h2: string; p: string };
+    invitacion: {
+      rot: string;
+      /** Antes de la cifra, la cifra y después. */
+      h3: [string, string, string];
+      p: string;
+      boton: string;
+      correo: string;
+    };
+    folio: string;
   };
 
-  services: {
-    kicker: string;
-    title: string;
-    intro: string;
-    items: Record<
-      ServiceId,
-      { title: string; desc: string; summary: string; label: string; cta: string }
-    >;
-  };
-
-  plans: {
-    kicker: string;
-    title: string;
-    intro: string;
-    currency: string;
-    items: Record<
-      PlanId,
-      { label: string; name: string; who: string; price: string; period: string; includes: string[] }
-    >;
-    cta: (name: string) => string;
-    featuredAria: string;
-    founder: { kicker: string; text: string; slots: string; cta: string };
-  };
-
-  telemetry: {
-    kicker: string;
-    title: string;
-    intro: string;
-    badge: string;
-    report: string;
-    sample: string;
-    metrics: { k: string; value: string; delta?: string }[];
-    note: string;
-  };
-
-  showcase: {
-    kicker: string;
-    title: string;
-    intro: string;
-    cta: string;
-    cardAria: (name: string) => string;
-  };
-
-  security: {
-    kicker: string;
-    title: string;
-    text: string;
-    badge: string;
-    practices: { title: string; desc: string }[];
-    /** Enlace a la página de seguridad desde la sección de la portada. */
-    more: string;
-  };
-
-  faq: {
-    kicker: string;
-    title: string;
-    items: Faq[];
-  };
-
-  cta: {
-    kicker: string;
-    title: string;
-    whatsapp: string;
-    facebook: string;
-    mockAlt: string;
-  };
-
-  form: {
-    kicker: string;
-    title: string;
-    intro: string;
-    name: string;
-    business: string;
-    plan: string;
-    planPlaceholder: string;
-    planNone: string;
-    message: string;
-    messagePlaceholder: string;
-    submitWhatsapp: string;
-    submitEmail: string;
-    note: string;
-    subject: string;
-    compose: (d: FormData) => string;
-    errors: { name: string; message: string };
+  pie: {
+    aria: string;
+    lugar: string;
+    colofon: string;
   };
 
   pages: {
     home: { seo: Seo };
-    plans: {
-      seo: Seo;
-      word: string;
-      kicker: string;
-      h1: string;
-      intro: string;
-      plansKicker: string;
-      plansTitle: string;
-      telemetryKicker: string;
-      faqKicker: string;
-    };
-    services: {
-      seo: Seo;
-      word: string;
-      kicker: string;
-      h1: string;
-      intro: string;
-      ctaPrimary: string;
-      ctaSecondary: string;
-      fronts: { title: string; desc: string; includes: string[]; measure: string }[];
-      measureLabel: string;
-      cycle: {
-        kicker: string;
-        title: string;
-        intro: string;
-        steps: { num: string; title: string; desc: string }[];
-      };
-      security: { title: string; text: string; note: string };
-      faq: { kicker: string; title: string; introPre: string; introLink: string; introPost: string; items: Faq[] };
-      final: { title: string; text: string; cta: string; secondary: string };
-    };
     security: {
       seo: Seo;
-      word: string;
-      kicker: string;
+      rotulo: string;
+      /** Con `**palabra**` marcando la que va en naranja. */
       h1: string;
       intro: string;
       /** Frase citable: quién, qué, cómo. */
@@ -260,53 +220,13 @@ export interface Content {
         check: string;
         securityTxt: string;
       };
-      plans: { kicker: string; title: string; intro: string; tiers: { name: string; items: string[] }[]; cta: string };
       compliance: { kicker: string; title: string; text: string; note: string };
       faq: { kicker: string; title: string; items: Faq[] };
-      final: { title: string; text: string; cta: string; secondary: string };
-    };
-    projects: {
-      seo: Seo;
-      word: string;
-      kicker: string;
-      /** Con `**letras**` marcando el tramo que brilla. */
-      h1: string;
-      intro: string;
-      table: { caption: string; num: string; project: string; type: string; stack: string; year: string; featured: string };
-      labels: { context: string; role: string; result: string; demo: string; code: string; teaserAlt: (name: string) => string };
-      types: Record<ProjectType, string>;
-      items: Record<ProjectSlug, { name: string; tag: string; desc: string; role: string; result: string }>;
-    };
-    about: {
-      seo: Seo;
-      word: string;
-      kicker: string;
-      h1: string;
-      /** Con `**nombre**` en negrita. */
-      bio: string;
-      summary: string;
-      pills: { english: string; github: string };
-      photoAlt: (i: number) => string;
-      skills: { kicker: string; title: string; groups: Record<SkillGroupId, { label: string; items: string[] }> };
-      timeline: {
-        kicker: string;
-        title: string;
-        items: Record<TimelineId, { kind: string; title: string; place: string; period: string; points: string[] }>;
-      };
-      achievements: { kicker: string; items: string[] };
-      together: { kicker: string; text: string; cta: string };
-    };
-    contact: {
-      seo: Seo;
-      kicker: string;
-      h1: string;
-      intro: string;
-      channels: string;
-      schemaName: string;
+      final: { title: string; text: string; cta: string };
     };
     privacy: {
       seo: Seo;
-      kicker: string;
+      rotulo: string;
       h1: string;
       updated: string;
       intro: string;
@@ -315,10 +235,8 @@ export interface Content {
   };
 
   a11y: {
-    visorAlt: string;
     newTab: string;
     breadcrumbHome: string;
-    pauseCarousel: string;
   };
 
   /** Lo que solo leen los buscadores y las IA. */
@@ -328,10 +246,8 @@ export interface Content {
     offers: { name: string; description: string }[];
     jobTitle: string;
     knowsAbout: string[];
-    credential: string;
     degree: string;
     university: string;
-    planDescription: (plan: string) => string;
   };
 
   /** Resumen citable del sitio, para `llms.txt`. */

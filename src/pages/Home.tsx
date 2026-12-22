@@ -1,50 +1,63 @@
+import { useEffect } from "react";
 import { Seo } from "@/components/seo";
-import { Hero } from "@/sections/Hero";
-import { Services } from "@/sections/Services";
-import { Planes } from "@/sections/Planes";
-import { Telemetria } from "@/sections/Telemetria";
-import { SelectedProjects } from "@/sections/SelectedProjects";
-import { Security } from "@/sections/Security";
-import { Objeciones } from "@/sections/Objeciones";
-import { Cta } from "@/sections/Cta";
+import { Cabecera, Pie } from "@/atlas/Marco";
+import { Altimetro, Laminas } from "@/atlas/Laminas";
+import { Simbolos } from "@/atlas/piezas";
+import { iniciar } from "@/atlas/motor.js";
 import { useLocale } from "@/i18n/LocaleContext";
-import { faqPage, plansSchema } from "@/lib/schema";
 
 /**
- * La portada, en el orden de una decisión de compra y no en el de un
- * portafolio.
+ * La portada: el «Atlas del horizonte», seis láminas que se recorren bajando.
  *
- *   Hero — la promesa            · qué consigues
- *   01 Especialidades            · qué resuelvo
- *   02 Planes de vuelo           · cuánto cuesta        ← el bloque que cobra
- *   03 Telemetría                · qué recibes cada mes ← lo que lo sostiene
- *   04 Muestrario                · cómo queda
- *   05 Escudo                    · qué te protege
- *   06 Objeciones                · qué te frena
- *   07 Contacto                  · el cierre
+ *   I   El despegue           · la promesa
+ *   II  El tiempo             · lo que dejas de hacer
+ *   III Los oficios           · para quién
+ *   IV  Colección en órbita   · qué hago
+ *   V   Colección de páginas  · cómo queda
+ *   VI  La cotización         · cómo se pide, quién contesta
  *
- * El orden importa tanto como los bloques: el precio va ANTES del muestrario
- * porque quien llega quiere saber si le alcanza antes de mirar trabajos, y la
- * telemetría va pegada al precio porque es lo que lo justifica.
+ * React pone el marcado con el texto del idioma y el prerender lo deja en el
+ * HTML: sin JavaScript se lee entero. Lo que se mueve lo arranca `motor.js`
+ * una vez montado, y lo deshace al salir.
  */
 export function Home() {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
+
+  useEffect(() => {
+    const detener = iniciar({
+      pausar: t.l6.entra.pausar,
+      reanudar: t.l6.entra.reanudar,
+      voz: t.l6.entra.voz,
+      cuenta: t.astro.cuenta,
+      todas: t.astro.todas,
+    });
+    /* Quien llega con un ancla (`/#l6`, o desde una ruta retirada) cae donde
+       la lámina estaba ANTES de que el motor armara la rueda; se le lleva a
+       donde quedó. */
+    const ancla = decodeURIComponent(window.location.hash.slice(1));
+    const destino = ancla ? document.getElementById(ancla) : null;
+    const cuadro = destino
+      ? requestAnimationFrame(() => destino.scrollIntoView({ behavior: "instant", block: "start" }))
+      : 0;
+    return () => {
+      cancelAnimationFrame(cuadro);
+      detener();
+    };
+  }, [t]);
+
   return (
     <>
-      <Seo
-        route="home"
-        title={t.pages.home.seo.title}
-        description={t.pages.home.seo.description}
-        jsonLd={[plansSchema(t, locale), faqPage(t.faq.items)]}
-      />
-      <Hero />
-      <Services />
-      <Planes />
-      <Telemetria />
-      <SelectedProjects />
-      <Security />
-      <Objeciones />
-      <Cta />
+      <Seo route="home" title={t.pages.home.seo.title} description={t.pages.home.seo.description} />
+      <a className="salto" href="#contenido">
+        {t.nav.skip}
+      </a>
+      <Simbolos />
+      <Cabecera route="home" />
+      <main id="contenido">
+        <Laminas />
+      </main>
+      <Pie route="home" />
+      <Altimetro />
     </>
   );
 }

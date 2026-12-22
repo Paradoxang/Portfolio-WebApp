@@ -1,6 +1,18 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
+  "redirects": [
+    { "source": "/planes", "destination": "/#l6", "permanent": false },
+    { "source": "/servicios", "destination": "/#l4", "permanent": false },
+    { "source": "/proyectos", "destination": "/#l5", "permanent": false },
+    { "source": "/sobre-mi", "destination": "/#autor", "permanent": false },
+    { "source": "/contacto", "destination": "/#l6", "permanent": false },
+    { "source": "/en/plans", "destination": "/en#l6", "permanent": false },
+    { "source": "/en/services", "destination": "/en#l4", "permanent": false },
+    { "source": "/en/projects", "destination": "/en#l5", "permanent": false },
+    { "source": "/en/about", "destination": "/en#autor", "permanent": false },
+    { "source": "/en/contact", "destination": "/en#l6", "permanent": false }
+  ],
   "headers": [
     {
       "source": "/(.*)",

@@ -3,15 +3,14 @@ import type { Content } from "./types";
 /**
  * English — adapted, not translated.
  *
- * The Spanish site sells to businesses in Cali. This version speaks to an
- * international client: prices in USD, "Google Business Profile" instead of
- * "ficha de Google", privacy compliance framed as GDPR/CCPA-ready technical
- * work instead of Colombia's Ley 1581, and the location framed as a remote
- * studio in the GMT-5 timezone rather than a local shop.
+ * The Spanish page speaks to businesses in Cali. This one speaks to a client
+ * anywhere: "Google Business Profile" instead of "perfil de Google", privacy
+ * law in general instead of Colombia's Ley 1581, and "where you're based"
+ * instead of a neighbourhood of Cali. "Diagnóstico" is "audit", as it already
+ * was on the English site.
  *
- * USD pricing is the COP ladder converted at the day's rate (3,173.06 COP per
- * USD on 22 Sep 2026: 350,000 → 110.3 · 690,000 → 217.5 · 1,150,000 → 362.4),
- * rounded to the nearest 5. Change it here and only here.
+ * The headline has to stay at two short lines (about eleven characters each):
+ * it is set as large as the Spanish one.
  */
 export const en: Content = {
   locale: "en",
@@ -19,482 +18,317 @@ export const en: Content = {
   meta: {
     htmlLang: "en",
     ogLocale: "en_US",
-    siteName: "Dox Designs · Santiago Miranda",
-    ogImageAlt: "Santiago Miranda — Dox Designs",
+    siteName: "DoxDesigns · Santiago Miranda",
+    ogImageAlt: "Santiago Miranda — DoxDesigns",
     langName: "English",
+    switchShort: "ES",
     switchTo: "Español",
     switchAria: "Cambiar a español",
   },
 
   routes: {
     home: { label: "Home" },
-    plans: { label: "Plans" },
-    services: { label: "Services" },
     security: { label: "Security" },
-    projects: { label: "Showcase" },
-    about: { label: "About" },
-    contact: { label: "Contact" },
     privacy: { label: "Privacy" },
   },
 
-  anchors: {
-    services: "services",
-    plans: "plans",
-    telemetry: "telemetry",
-    showcase: "showcase",
-    shield: "shield",
-    faq: "faq",
-    contact: "contact",
-  },
-
-  contact: {
-    location: "Cali · CO · Remote worldwide",
-    whatsappMessage: "Hi Santiago, I found your portfolio and I'm interested in a project.",
-    whatsappPlan: (plan) =>
-      `Hi Santiago, I found your portfolio and I'm interested in the ${plan} plan.`,
-    available: "Available for projects",
-    availableShort: "Available for missions",
-    timezone: "GMT-5 · overlaps US business hours",
+  whatsapp: {
+    saludo: "Hi Santiago, I found your website.",
+    diagnostico: "Hi Santiago, I'd like the free audit.",
+    cotizacion: "Hi Santiago, I'd like a quote.",
   },
 
   nav: {
-    links: [
-      { key: "home", label: "Home" },
-      { key: "plans", label: "Plans" },
-      { key: "services", label: "Services" },
-      { key: "security", label: "Security" },
-      { key: "projects", label: "Showcase" },
-      { key: "about", label: "About" },
-      { key: "contact", label: "Contact" },
-    ],
-    cta: "Free audit",
-    ctaShort: "Audit",
-    open: "Open menu",
-    close: "Close menu",
-    navigation: "Navigation",
-    directContact: "Direct contact",
-    whatsapp: "WhatsApp",
-    form: "Contact form",
     skip: "Skip to content",
-    language: "Language",
+    homeAria: "DoxDesigns, home",
+    mainAria: "Main",
+    servicios: "Services",
+    paginas: "Pages",
+    cotiza: "Quote",
+    sobreMi: "About",
+    escribeme: "Message me",
   },
 
-  footer: {
-    tagline: "Custom websites that get found — on a monthly plan, with security built in.",
-    navigation: "Navigation",
-    contact: "Contact",
-    legal: "Legal & settings",
-    rights: "All rights reserved",
-    madeBy: "Designed and built by",
-    lightMode: {
-      label: "Light mode",
-      on: "Light mode is on: fewer effects, smoother scrolling",
-      off: "Turn on light mode if the site feels slow",
+  astro: {
+    aria: "Astro, the copilot. Tap him.",
+    ariaAdios: "Astro says goodbye. Tap him.",
+    cuenta: (n, total) => `Astro: ${n} of ${total}`,
+    todas: "You found Astro every time.",
+  },
+
+  sello: {
+    arriba: "FREE AUDIT",
+    abajo: "IN WRITING",
+    cifra: "48",
+    pie: "hours",
+    largoArriba: 132,
+  },
+
+  l1: {
+    rotulo: "Plate I · Liftoff",
+    hud: "DoxDesigns Atlas · Cali, 3° 27′ N, 76° 32′ W",
+    h1: ["I give your", "*hours* back."],
+    bajada: ["I handle your website, Google and security.", "You get back to your work."],
+    boton: "Get your free audit",
+    selloAria: "Free audit, in writing, within 48 hours. Request it on WhatsApp",
+    sigue: "Start the journey ↓",
+    pistaTacto: "Swipe across the astronaut to turn him.",
+    pista3d: "Move the cursor: the astronaut follows you. Drag to spin the sphere.",
+    rielAria: "Flight plan",
+    riel: ["Liftoff", "Time", "Trades", "Collection in orbit", "Pages", "Quote"],
+  },
+
+  l2: {
+    rotulo: "Plate II · Time",
+    h2: "What eats your afternoon today.",
+    tareas: [
+      "Changing the opening hours on the site.",
+      "Replying to Google reviews.",
+      "Fighting with the hosting.",
+      "Remembering to renew the domain.",
+      "Checking that the backups exist.",
+      "Working out what privacy law asks of you.",
+    ],
+    remate: "I take care of all of\u00a0it.",
+    folio: "II of VI",
+    sigue: "Next: The trades",
+  },
+
+  l3: {
+    rotulo: "Plate III · The trades",
+    h2: "For any trade.",
+    p: "From the workshop to the small business. If I don't know your trade, I learn it.",
+    cintaA: [
+      "Motorcycle shops",
+      "Bakeries",
+      "Hardware stores",
+      "Hair salons",
+      "Restaurants",
+      "Clothing stores",
+      "Accountants",
+      "Gyms",
+      "Vet clinics",
+    ],
+    cintaB: [
+      "Lawyers",
+      "Medical practices",
+      "Builders",
+      "Hotels",
+      "Schools",
+      "Corner shops",
+      "Sewing workshops",
+      "Service businesses",
+      "Design studios",
+    ],
+    lector:
+      "Motorcycle shops, bakeries, hardware stores, hair salons, restaurants, clothing stores, accountants, gyms, vet clinics, lawyers, medical practices, builders, hotels, schools, corner shops, sewing workshops, service businesses and design studios.",
+    folio: "III of VI",
+    sigue: "Next: Collection in orbit",
+  },
+
+  l4: {
+    rotulo: "Plate IV · Collection in orbit",
+    h2: "Permanent collection.",
+    p: "Four pieces that work for you.",
+    piezas: {
+      modulo: {
+        nombre: "Coordinate",
+        que: "So people find you on Google and on the map.",
+        texto: "Your website, your Google Business Profile and your reviews, kept up to date without you having to remember.",
+      },
+      astrolabio: {
+        nombre: "Reading",
+        que: "So AI knows who you are.",
+        texto: "I write your website so that ChatGPT or Gemini can understand it and mention you.",
+      },
+      cristal: {
+        nombre: "Message",
+        que: "So people can write to you without the runaround.",
+        texto: "One button opens your WhatsApp with the message already written.",
+      },
+      boveda: {
+        nombre: "Vault",
+        que: "So your data is kept safe.",
+        texto: "Encrypted connection, backups and the technical side of privacy law.",
+      },
     },
+    modelo3d: "3D model · ",
+    medio: (n, total) => `piece ${n} of ${total}`,
+    pista3d: "Drag the piece to turn it. Click another one to bring it to the front.",
+    folio: "IV of VI",
+    sigue: "Next: The pages",
   },
 
-  hero: {
-    kicker: "Custom websites that get found · Remote, GMT-5",
-    h1: "Get found when they **search**.",
-    ctaPrimary: "Free audit",
-    ctaSecondary: "See plans",
-    credential: "Santiago Miranda · Computer Engineer · Cybersecurity specialist",
-    railServices: "Specialties",
-    railPlans: "Flight plans",
-    railPlansAria: "See the flight plans",
-    available: "Available for missions",
-    nameSr: "Santiago Miranda",
-    hud: {
-      rows: [
-        { key: "SYS", values: ["DOX//DESIGNS", "SM · 01", "CORE OK"] },
-        { key: "STACK", values: ["REACT 18.3", ".NET 8.0", "NODE 20"] },
-        { key: "ORIGIN", values: ["CALI · CO", "3.4516 N", "76.5320 W"] },
-        { key: "LINK", values: ["DOXDESIGNS.DEV", "TLS 1.3", "HSTS ON"] },
-        { key: "BUILD", values: ["SSG · PRERENDER", "CLS 0.00", "TTFB 42MS"] },
-        { key: "STATUS", values: ["AVAILABLE", "ACCEPTING", "MISSIONS"] },
+  l5: {
+    rotulo: "Plate V · The pages",
+    h2: "A collection of pages.",
+    p: "One client with a site in development, two design proposals and six demos: sample businesses I built so you can see how I work.",
+    anterior: "Previous page",
+    siguiente: "Next page",
+    obras: {
+      kibou: {
+        tipo: "Client in Cali",
+        nombre: "Grupo Kibou. In\u00a0development.",
+        corto: "Kibou",
+        texto: "Curtains, flooring, artificial turf and rugs. Each button opens WhatsApp with the message for that product.",
+        nota: "Not published yet. Photos made with AI.",
+        alt: "Home page of the Grupo Kibou site",
+      },
+      brinco: {
+        tipo: "Toy store in the United States",
+        nombre: "Brinco. Proposal.",
+        corto: "Brinco",
+        texto: "An online store in English and Spanish, with a cart and a store finder. The name was my proposal too.",
+        nota: "Not published. Photos and videos made with AI.",
+        alt: "Home page of the Brinco proposal",
+      },
+      "perez-viera": {
+        tipo: "Insurance agency in Cali",
+        nombre: "Pérez Viera. Proposal.",
+        corto: "Pérez Viera",
+        texto: "Pérez Viera Asesores de Seguros: one page for each kind of insurance and a form that opens WhatsApp.",
+        nota: "Not published. Photos and video made with AI.",
+        alt: "Home page of the proposal for Pérez Viera Asesores de Seguros",
+      },
+      calidoso: {
+        tipo: "Coffee shop",
+        nombre: "Calidoso. Demo.",
+        corto: "Calidoso",
+        texto: "An online store with its catalog and its story.",
+        alt: "Home page of the Calidoso demo",
+      },
+      "gem-eyes": {
+        tipo: "Creative studio",
+        nombre: "Gem Eyes. Demo.",
+        corto: "Gem Eyes",
+        texto: "Full-screen illustration and animations with character.",
+        alt: "Home page of the Gem Eyes demo",
+      },
+      "eco-muestreo": {
+        tipo: "Handmade jewelry",
+        nombre: "Eco. Demo.",
+        corto: "Eco",
+        texto: "A catalog of pieces made to be looked at slowly.",
+        alt: "Home page of the Eco demo",
+      },
+      "hotel-marea": {
+        tipo: "Lodging",
+        nombre: "Hotel Marea. Demo.",
+        corto: "Hotel Marea",
+        texto: "A hotel's website, with its own database behind it.",
+        alt: "Home page of the Hotel Marea demo",
+      },
+      "dr-adrian": {
+        tipo: "Independent professional",
+        nombre: "Dr. Adrián. Demo.",
+        corto: "Dr. Adrián",
+        texto: "Profile, services and contact in a single letter of introduction.",
+        alt: "Home page of the Dr. Adrián demo",
+      },
+      vitalis: {
+        tipo: "Medical practice",
+        nombre: "Vitalis. Demo.",
+        corto: "Vitalis",
+        texto: "The services explained calmly, with the contact close at hand.",
+        alt: "Home page of the Vitalis demo",
+      },
+    },
+    entrar: "Open the demo",
+    folio: "V of VI",
+    sigue: "Next: The quote",
+  },
+
+  l6: {
+    rotulo: "Plate VI · The quote",
+    h2: "Tell me about your business and I'll quote you.",
+    p: "Every business is different. So I quote only what yours needs to win back hours, show up on Google and in AI answers, and keep its data safe.",
+    pasos: [
+      {
+        h3: "You write to me.",
+        p: "On WhatsApp or by email: what you do, where you are and what takes up your time today.",
+      },
+      {
+        h3: "I send you the audit.",
+        p: "In writing: how people find you today on Google, on the map and in AI answers, and what I would change.",
+      },
+      {
+        h3: "I quote you.",
+        p: "A quote made to measure for your business, with what's in and what isn't.",
+      },
+    ],
+    selloAria: "Free, in writing, within 48 hours",
+    entra: {
+      h3: "What can go into your quote",
+      lista: [
+        "Your own site on your domain",
+        "Your Google Business Profile",
+        "Google reviews",
+        "Showing up in local searches",
+        "Content for your site",
+        "Showing up in AI answers",
+        "WhatsApp button",
+        "Backups",
+        "Encrypted connection",
+        "Technical security audit",
+        "Access control",
+        "The technical side of privacy law",
       ],
-      bracket: ["SPECIALTIES", "FULL-STACK", "UI · UX", "SECURITY"],
-      ticker:
-        "SYS://DOX · UPLINK STABLE · LAT 3.4516 N · LON 76.5320 W · REACT 18.3 · .NET 8.0 · NODE 20 · TTFB 42MS · CLS 0.00 · STATUS: AVAILABLE FOR MISSIONS · ",
+      anterior: "Previous",
+      siguiente: "Next",
+      pausar: "Pause the wheel",
+      reanudar: "Resume the wheel",
+      pistaRaton: "Drag to turn. Click a name to bring it to the front.",
+      pistaTacto: "Tap a name to bring it to the front.",
+      voz: (nombre, i, n) => `${nombre}. ${i} of ${n}.`,
+      boton: "Get your quote",
     },
-  },
-
-  services: {
-    kicker: "01 — Specialties",
-    title: "What I Do",
-    intro:
-      "Local search visibility, presence in AI answers and protection of your business data, on one monthly plan. **The website is included.**",
-    items: {
-      seo: {
-        title: "Get found",
-        desc: "Local SEO, Google Business Profile and reviews, so you show up when someone searches near them.",
-        summary: "Show up in local search.",
-        label: "Local SEO",
-        cta: "See plans",
-      },
-      ai: {
-        title: "Get cited by AI",
-        desc: "Content and structured data built to appear in ChatGPT, Perplexity and Google AI Overviews.",
-        summary: "Appear in AI answers.",
-        label: "AI search",
-        cta: "See plans",
-      },
-      convert: {
-        title: "Get the message",
-        desc: "A custom site with forms, booking and WhatsApp, so contact happens without a phone call.",
-        summary: "Forms and WhatsApp, direct.",
-        label: "Conversion",
-        cta: "See the showcase",
-      },
-      protect: {
-        title: "Stay protected",
-        desc: "Customer data encrypted, the site monitored and your privacy setup kept GDPR/CCPA-ready.",
-        summary: "Data and compliance, current.",
-        label: "Compliance",
-        cta: "See the shield",
-      },
+    autor: {
+      alt: "Santiago Miranda, in a dark blazer and turtleneck",
+      nombre: "Santiago Miranda",
+      lugar: "Cali",
+      bio: "Computer engineer. Currently completing a specialization in cybersecurity.",
     },
-  },
-
-  plans: {
-    kicker: "02 — Flight plans",
-    title: "Choose your orbit",
-    intro:
-      "I work on a monthly fee, not one-off projects. Ranking on Google isn't something you achieve once and walk away from — it's sustained. The website is included in all three.",
-    currency: "USD",
-    items: {
-      base: {
-        label: "Low orbit",
-        name: "Base",
-        who: "For the business that isn't online yet.",
-        price: "110",
-        period: "/month",
-        includes: [
-          "Your own fast website, on your domain",
-          "Google Business Profile set up and verified",
-          "Contact form and WhatsApp connected",
-          "Backups, updates and monitoring",
-          "Monthly telemetry report",
-        ],
-      },
-      growth: {
-        label: "Most popular",
-        name: "Growth",
-        who: "For the business that's online and wants to be found first.",
-        price: "220",
-        period: "/month · 6-month minimum",
-        includes: [
-          "Everything in Base",
-          "Local SEO and review management",
-          "Two new pieces of content a month",
-          "Presence in AI search answers",
-          "Extended monthly telemetry",
-        ],
-      },
-      shield: {
-        label: "Sensitive data",
-        name: "Shield",
-        who: "For anyone who stores customer data and can't afford a leak.",
-        price: "365",
-        period: "/month",
-        includes: [
-          "Everything in Growth",
-          "Technical security audit",
-          "GDPR/CCPA-ready privacy setup and guidance",
-          "Encryption, least privilege and access control",
-          "Security review in every report",
-        ],
-      },
+    contesto: {
+      h2: "I'm the one who answers.",
+      p: "No salespeople in between. What you write to me, I read myself.",
     },
-    cta: (name) => `Start with ${name}`,
-    featuredAria: "Recommended plan",
-    founder: {
-      kicker: "Founder program",
-      text: "The **first three clients** get founder pricing in exchange for permission to publish their numbers. I'll say it plainly: I don't have a case study of my own to show you yet, and I'd rather you hear it from me. You get the price; I get the case.",
-      slots: "3 spots open",
-      cta: "Claim a spot",
+    invitacion: {
+      rot: "Invitation",
+      h3: ["Free audit, in writing, within ", "48", " hours."],
+      p: "Tell me what you do and where you're based. I'll tell you how people find you today and what I would change, whether you hire me or not.",
+      boton: "Message me on WhatsApp",
+      correo: "Or by email: ",
     },
+    folio: "VI of VI",
   },
 
-  telemetry: {
-    kicker: "03 — Telemetry",
-    title: "What you get",
-    intro:
-      "A report with the numbers that actually matter: **how many people called you**, how many wrote, how many asked for directions. No jargon, no screenshots of dashboards that say nothing.",
-    badge: "Compared with the previous month",
-    report: "Mission report",
-    sample: "Sample",
-    metrics: [
-      { k: "Calls", value: "38", delta: "+12" },
-      { k: "Form leads", value: "14", delta: "+5" },
-      { k: "Directions", value: "61", delta: "+19" },
-      { k: "Local rank", value: "3rd", delta: "+4" },
-      { k: "AI citations", value: "7", delta: "+3" },
-      { k: "Shield", value: "OK" },
-    ],
-    note: "Sample figures · your report carries your own data",
-  },
-
-  showcase: {
-    kicker: "04 — Showcase",
-    title: "This is how yours could look",
-    intro:
-      "Demos I built to test ideas — a creative studio, a coffee brand, a jewelry shop, a hotel, a clinic. None of them looks like the others, and that's the point.",
-    cta: "See all six",
-    cardAria: (name) => `View case: ${name}`,
-  },
-
-  security: {
-    kicker: "05 — Shield",
-    title: "Security **First**",
-    text: "I hold a **specialization in Cybersecurity**: every project I deliver is born hardened — not patched at the end, but designed that way. Your site, your data and your customers, protected from day one.",
-    badge: "Computer Engineer · Cybersecurity specialist",
-    practices: [
-      { title: "Strict headers and CSP", desc: "No unauthorized third-party scripts." },
-      { title: "HTTPS + HSTS", desc: "End-to-end encryption, always." },
-      { title: "Hardened domain", desc: "Protected DNS and email anti-spoofing." },
-      { title: "Protected data", desc: "Encrypted credentials and least privilege." },
-    ],
-    more: "See how I protect every site",
-  },
-
-  faq: {
-    kicker: "06 — FAQ",
-    title: "Your questions, answered",
-    items: [
-      {
-        q: "How soon will I see results?",
-        a: "Google Business Profile and reviews usually move within weeks. Search rankings take three to six months — I tell you before you sign, not after.",
-      },
-      {
-        q: "Is there a lock-in? What if I want to leave?",
-        a: "Base has no minimum term. Growth and Shield ask for six months, because before that there's nothing to measure. Give a month's notice and it closes with no penalty.",
-      },
-      {
-        q: "If I cancel, is the website still mine?",
-        a: "Yes. The domain and the content are yours from day one, and I hand them over working. What ends is the monthly work, not your site.",
-      },
-      {
-        q: "Have you done this for someone else?",
-        a: "Not yet under this model, and I'd rather say so myself. That's why the first three clients get founder pricing in exchange for permission to publish their numbers. What you can check is how I work: the whole showcase is live and navigable, with pieces from very different industries.",
-      },
-    ],
-  },
-
-  cta: {
-    kicker: "07 — Contact",
-    title: "Let's Work **Together**",
-    whatsapp: "WhatsApp",
-    facebook: "Facebook",
-    mockAlt: "The doxdesigns.dev portfolio on a laptop",
-  },
-
-  form: {
-    kicker: "Contact form",
-    title: "Tell me what you need",
-    intro:
-      "Fill this in and it lands in my WhatsApp or my inbox, already organized. I reply within one business day.",
-    name: "Your name",
-    business: "Your business",
-    plan: "Plan you're interested in",
-    planPlaceholder: "Pick one (optional)",
-    planNone: "Not sure yet",
-    message: "What you need",
-    messagePlaceholder: "What you sell, where you are, and what you'd like to achieve.",
-    submitWhatsapp: "Send via WhatsApp",
-    submitEmail: "Send by email",
-    note: "Nothing is stored on this site: the message goes straight to WhatsApp or to your email app.",
-    subject: "Inquiry from doxdesigns.dev",
-    compose: ({ name, business, plan, message }) =>
-      [
-        `Hi Santiago, I'm ${name || "—"}${business ? ` from ${business}` : ""}.`,
-        plan ? `I'm interested in the ${plan} plan.` : "",
-        message ? `\n${message}` : "",
-        "\n(Sent from the doxdesigns.dev contact form)",
-      ]
-        .filter(Boolean)
-        .join("\n"),
-    errors: { name: "Please enter your name.", message: "Tell me at least one line." },
+  pie: {
+    aria: "Footer",
+    lugar: "Cali, Colombia. I reply Monday to Saturday.",
+    colofon: "Set in Bodoni Moda and Jost. Designed and built in Cali.",
   },
 
   pages: {
     home: {
       seo: {
-        title: "Santiago Miranda · Web Designer & Developer | Dox Designs",
+        title: "DoxDesigns · I give your hours back",
         description:
-          "Dox Designs · Santiago Miranda: custom websites for small businesses, with local SEO, presence in AI search and security built in. Monthly plans from USD 110. Remote studio in the GMT-5 timezone.",
-      },
-    },
-
-    plans: {
-      seo: {
-        title: "Plans & pricing · Websites with SEO and security | Dox Designs",
-        description:
-          "Monthly plans for small businesses: local SEO, presence in AI search answers, security and GDPR/CCPA-ready privacy. From USD 110 a month, custom website included.",
-      },
-      word: "PLANS",
-      kicker: "Flight plans — remote, worldwide",
-      h1: "Choose your **orbit**",
-      intro:
-        "Everything each plan includes, the report you get every month and the four questions that usually stall the decision. No fine print: what you see here is what you pay.",
-      plansKicker: "Plans & pricing",
-      plansTitle: "The three plans",
-      telemetryKicker: "Your monthly report",
-      faqKicker: "Before you decide",
-    },
-
-    services: {
-      seo: {
-        title: "Custom websites, local SEO and security | Dox Designs",
-        description:
-          "What's done every month: local SEO and Google Business Profile, presence in AI search, a custom website with forms and WhatsApp, and security with GDPR/CCPA-ready privacy guidance. For small businesses anywhere.",
-      },
-      word: "SERVICES",
-      kicker: "Services — remote, worldwide",
-      h1: "What I do **every month**",
-      intro:
-        "I build **custom** websites — no templates, no preferred industry — and then keep them working on four fronts: getting you **found**, getting you **cited by AI**, getting people to **write to you**, and keeping you **protected**. Here's the detail of each one and how you check it worked.",
-      ctaPrimary: "Free audit",
-      ctaSecondary: "See pricing",
-      fronts: [
-        {
-          title: "Get found",
-          desc: "When someone searches for what you sell and adds “near me” or their city, the goal is to be in that handful of results people actually look at.",
-          includes: [
-            "Google Business Profile created, verified and complete",
-            "Categories, hours, photos and services kept current",
-            "A dedicated page for each service or product",
-            "Review management: asking, organizing and replying",
-            "Local business structured data",
-          ],
-          measure: "Calls from Google, direction requests and map position.",
-        },
-        {
-          title: "Get cited by AI",
-          desc: "More and more people ask before they search. If someone asks ChatGPT for a recommendation for what you do in their area, there's a business in that answer.",
-          includes: [
-            "Content that answers your customers' concrete questions",
-            "A structure that language models can read, not just Google",
-            "FAQ structured data",
-            "A consistent profile across the directories AI reads",
-            "Monthly review of which answers you appear in",
-          ],
-          measure:
-            "Mentions detected in AI answers. To be clear: attribution is still partial and I don't sell this as a measurable channel.",
-        },
-        {
-          title: "Get the message",
-          desc: "Being found is useless if visitors don't know what to do when they arrive. The site has to turn a visit into a message, a quote or a booking, without anyone picking up the phone.",
-          includes: [
-            "A custom site, fast, on your domain",
-            "Form, quote tool or booking, whichever you need",
-            "One-tap WhatsApp from every page",
-            "Copy written to help the visitor decide",
-            "Fast loading on mobile data too",
-          ],
-          measure: "Forms submitted, WhatsApp clicks and contacts that came through the site.",
-        },
-        {
-          title: "Stay protected",
-          desc: "Any business that stores customer data is under a privacy law — GDPR, CCPA or its local equivalent. This is what almost nobody who builds websites can help you with, and it's where my specialization stops being decoration.",
-          includes: [
-            "HTTPS, strict headers and CSP from the design stage",
-            "Automatic backups and tested restores",
-            "Encryption, least privilege and access control",
-            "Technical guidance on GDPR/CCPA-ready privacy setup",
-            "Security review in every monthly report",
-          ],
-          measure: "Shield status in the month's telemetry and a log of patches applied.",
-        },
-      ],
-      measureLabel: "How it's measured",
-      cycle: {
-        kicker: "How it works",
-        title: "A launch and a loop",
-        intro:
-          "It's not a project that gets delivered and ends. There's a first month of setup and then a cycle that repeats, because rankings are either sustained or lost.",
-        steps: [
-          {
-            num: "01",
-            title: "Audit",
-            desc: "Free, within 48 hours. I look at where you stand on Google today, what your competitors have that you don't, and what risks there are in the data you handle. You get it in writing, whether you hire me or not.",
-          },
-          {
-            num: "02",
-            title: "Setup",
-            desc: "The first month: site on your domain, Google Business Profile verified, booking and WhatsApp connected, and the security baseline in place. It's the month with the most work, and the one that leaves everything running.",
-          },
-          {
-            num: "03",
-            title: "Monthly cycle",
-            desc: "What sustains the result: new content, reviews, ranking adjustments, patches and backups. This is what can't be done once and abandoned.",
-          },
-          {
-            num: "04",
-            title: "Telemetry",
-            desc: "Every month you get the report with calls, forms, directions, rank and security status. If a number isn't moving, that's where we decide what to change.",
-          },
-        ],
-      },
-      security: {
-        title: "Security isn't an add-on",
-        text: "I hold a specialization in Cybersecurity. Every site ships with HTTPS, strict headers and good practices from the design stage. And if you store customer data — any business that does is under a privacy law — that's the starting point, not the goal: the Shield plan adds auditing, monitoring and compliance guidance.",
-        note: "**Technical** guidance: I prepare your site and processes to comply; I don't replace a lawyer's judgment.",
-      },
-      faq: {
-        kicker: "Common questions",
-        title: "Frequently asked",
-        introPre: "Questions about minimum terms, leaving and site ownership are on the ",
-        introLink: "plans & pricing",
-        introPost: " page.",
-        items: [
-          {
-            q: "What if I already have a website?",
-            a: "Even better: we skip the setup. I review what you have, tell you whether to keep it or rebuild it, and we start with Google Business Profile and local SEO, which is usually what's actually missing.",
-          },
-          {
-            q: "How much work is this for me?",
-            a: "Little, but not zero. I need a short kickoff call, access to your Google Business Profile, and the things only you know: what your customers ask, which product or service you want to push. I handle the rest.",
-          },
-          {
-            q: "Are domain and hosting extra?",
-            a: "Hosting is included in the plan. The domain is bought in your name and it's yours from day one — a few dollars a year that you pay directly, and I prefer it that way so it never depends on me.",
-          },
-          {
-            q: "Do you work with any kind of business?",
-            a: "Yes. Every project is designed for the business that asks for it: no template, no preferred industry. The showcase has a creative studio, a coffee brand, a jewelry shop, a hotel and a clinic, and none of them looks like the others — on purpose.",
-          },
-          {
-            q: "Where are you based? Do you work with clients abroad?",
-            a: "I'm in Cali, Colombia (GMT-5, which overlaps US business hours) and I work fully remotely. Everything runs over video calls, WhatsApp and email, in English (C1) or Spanish.",
-          },
-          {
-            q: "What if I want something that's not in the plans?",
-            a: "It's quoted separately and I tell you before, not after. An internal app, an integration with your invoicing or inventory software, or a full online store are a different kind of work and don't belong in a monthly fee.",
-          },
-        ],
-      },
-      final: {
-        title: "Start with the audit",
-        text: "Within 48 hours I tell you, in writing, where you stand on Google today, what your competitors have that you don't, and what risks there are in the data you handle. It's free and it's yours, whether you hire me or not.",
-        cta: "Request my audit",
-        secondary: "See plans & pricing",
+          "I handle your website, Google and security. You get back to your work. I'm Santiago Miranda, working from Cali, Colombia, with clients anywhere. The audit is free, in writing, within 48 hours.",
       },
     },
 
     security: {
       seo: {
-        title: "Web security by design · Cybersecurity specialist | Dox Designs",
+        title: "Web security by design | DoxDesigns",
         description:
-          "What Dox Designs does to keep your site and your customers' data protected: HTTPS with HSTS, strict headers and CSP, backups, encryption, access control and GDPR/CCPA-ready privacy guidance. With this very site as proof.",
+          "What DoxDesigns does to keep your site and your customers' data protected: HTTPS with HSTS, strict headers and CSP, backups, encryption, access control and GDPR/CCPA-ready privacy guidance. With this very site as proof.",
       },
-      word: "SHIELD",
-      kicker: "Security — Computer Engineer · Cybersecurity specialist",
+      rotulo: "Security",
       h1: "Security by **design**",
       intro:
-        "Every site I deliver is born hardened. HTTPS, strict headers, backups and least privilege aren't an add-on bolted on at the end: they're how it gets built. Here's exactly what I do, how you can verify it yourself, and what the Shield plan adds.",
+        "Every site I deliver is born hardened. HTTPS, strict headers, backups and least privilege aren't an add-on bolted on at the end: they're how it gets built. Here's exactly what I do and how you can verify it yourself.",
       summary:
-        "Dox Designs (Santiago Miranda, Computer Engineer with a specialization in Cybersecurity, Cali, Colombia) delivers websites hardened by design: HTTPS with HSTS, a strict Content-Security-Policy, automatic backups, encryption and access control, with technical guidance for GDPR/CCPA-ready privacy.",
+        "DoxDesigns (Santiago Miranda, a computer engineer completing a specialization in cybersecurity, Cali, Colombia) delivers websites hardened by design: HTTPS with HSTS, a strict Content-Security-Policy, automatic backups, encryption and access control, with technical guidance for GDPR/CCPA-ready privacy.",
       pillars: [
         {
           title: "Transport and headers",
@@ -522,7 +356,7 @@ export const en: Content = {
           items: [
             "Automatic backups and tested restores",
             "Uptime and change monitoring",
-            "Patches and updates inside the monthly cycle",
+            "Patches and updates kept current",
             "A log of what changed and when",
           ],
         },
@@ -566,33 +400,10 @@ export const en: Content = {
         check: "Verify it with securityheaders.com or Mozilla's Observatory: just paste the domain.",
         securityTxt: "See this site's security.txt",
       },
-      plans: {
-        kicker: "In every plan",
-        title: "What security each orbit carries",
-        intro:
-          "The baseline goes into every plan, because a site isn't delivered half-done. The Shield plan is for anyone who stores customer data and also needs auditing and compliance.",
-        tiers: [
-          { name: "Base", items: ["HTTPS + HSTS and strict headers", "Backups and monitoring", "Protected domain and email"] },
-          {
-            name: "Growth",
-            items: ["Everything in Base", "Shield status in every telemetry report", "Monthly access and patch review"],
-          },
-          {
-            name: "Shield",
-            items: [
-              "Everything in Growth",
-              "Technical security audit",
-              "Encryption, least privilege and access control",
-              "GDPR/CCPA-ready privacy setup and guidance",
-            ],
-          },
-        ],
-        cta: "See plans & pricing",
-      },
       compliance: {
         kicker: "Privacy law",
         title: "Personal data and compliance",
-        text: "Any business that stores customer data — names, phone numbers, emails, records — falls under a privacy law: the GDPR in Europe, the CCPA in California, Law 1581 in Colombia and their equivalents elsewhere. All of them ask for the same things: a privacy policy, a lawful basis for collecting the data, security measures and a way for people to exercise their rights. The Shield plan covers the technical side: how data is collected, where it lives, who can access it and how it's deleted.",
+        text: "Any business that stores customer data — names, phone numbers, emails, records — falls under a privacy law: the GDPR in Europe, the CCPA in California, Law 1581 in Colombia and their equivalents elsewhere. All of them ask for the same things: a privacy policy, a lawful basis for collecting the data, security measures and a way for people to exercise their rights. I cover the technical side: how data is collected, where it lives, who can access it and how it's deleted.",
         note: "**Technical** guidance: I prepare your site and processes to comply; I don't replace a lawyer's judgment.",
       },
       faq: {
@@ -601,15 +412,15 @@ export const en: Content = {
         items: [
           {
             q: "Do I need this if I only have an informational site?",
-            a: "Yes, though less of it. A site with no forms still has a domain that can be spoofed, a certificate that expires and a server that can go unpatched. That's exactly why the baseline — HTTPS, headers, backups — is in every plan.",
+            a: "Yes, though less of it. A site with no forms still has a domain that can be spoofed, a certificate that expires and a server that can go unpatched. That's exactly why the baseline — HTTPS, headers, backups — goes into every site I deliver.",
           },
           {
             q: "What happens if my site gets hacked?",
-            a: "It's restored from the last tested backup, the door they came through gets closed, and you get it in writing: what happened, what data may have been exposed and what changed. With the Shield plan, the monthly access and patch review keeps that door from staying open for months unnoticed.",
+            a: "It's restored from the last tested backup, the door they came through gets closed, and you get it in writing: what happened, what data may have been exposed and what changed. If access control is part of your quote, I review access and patches so that door doesn't stay open for months unnoticed.",
           },
           {
             q: "Do you store my customers' data?",
-            a: "No. The data lives on your domain and in services contracted in your name; I hold the minimum access needed to maintain them, and that access is revoked when the relationship ends. This site's own form stores nothing: it opens the message in your WhatsApp or your email.",
+            a: "No. The data lives on your domain and in services contracted in your name; I hold the minimum access needed to maintain them, and that access is revoked when the relationship ends. This site itself stores nothing: its buttons open the message in your WhatsApp or your email.",
           },
           {
             q: "Does a privacy law apply to me?",
@@ -621,202 +432,7 @@ export const en: Content = {
         title: "The audit includes security",
         text: "In the free audit I check your certificate, your headers, what data your site exposes today and what risks there are in the information you handle. In writing, within 48 hours, whether you hire me or not.",
         cta: "Request my audit",
-        secondary: "See the Shield plan",
       },
-    },
-
-    projects: {
-      seo: {
-        title: "Project showcase · Santiago Miranda | Dox Designs",
-        description:
-          "Nine navigable demos by Santiago Miranda (Dox Designs): a creative studio, a coffee brand, a jewelry shop, a hotel, a clinic and more — React, Next.js, .NET and Angular, deployed on Vercel.",
-      },
-      word: "PROJECTS",
-      kicker: "Projects",
-      h1: "Proj**ects**",
-      intro:
-        "Demos I built to test ideas: each case with its context, my role, the stack and the result. The ones with a live demo are deployed on Vercel and you can click through them.",
-      table: {
-        caption: "Project index",
-        num: "#",
-        project: "Project",
-        type: "Type",
-        stack: "Stack",
-        year: "Year",
-        featured: "Featured",
-      },
-      labels: {
-        context: "Context",
-        role: "Role",
-        result: "Result",
-        demo: "Live demo",
-        code: "Code",
-        teaserAlt: (name) => `${name} teaser`,
-      },
-      types: { web: "Web", fullstack: "Full-stack", frontend: "Frontend", chatbot: "Chatbot" },
-      items: {
-        "gem-eyes": {
-          name: "Gem Eyes",
-          tag: "Concept · creative studio",
-          desc: "Demo site for a creative studio with a bold visual identity: full-screen illustration, expressive animations and gallery, process and contact sections.",
-          role: "Concept, design and development",
-          result:
-            "An immersive, responsive experience that showcases the studio's art without sacrificing load speed.",
-        },
-        "dr-adrian": {
-          name: "Dr. Adrián Portfolio",
-          tag: "Concept · medical portfolio",
-          desc: "Portfolio demo for a medical specialist: an online calling card that brings together professional profile, services and contact details.",
-          role: "Concept, design and development",
-          result: "Clean, responsive design, deployed on Vercel.",
-        },
-        calidoso: {
-          name: "Calidoso · Coffee",
-          tag: "Concept · coffee e-commerce",
-          desc: "Online store demo for a coffee brand: product catalog, brand presentation and a responsive interface deployed on Vercel.",
-          role: "Concept, design and development",
-          result: "Conversion-focused e-commerce with a warm identity and clear catalog navigation.",
-        },
-        vitalis: {
-          name: "Vitalis · Clinic",
-          tag: "Concept · medical clinic",
-          desc: "Site demo for a medical clinic: institutional presentation of health services with a responsive interface, deployed on Vercel.",
-          role: "Concept, design and development",
-          result: "A structure designed to communicate services, build trust and make contact easy.",
-        },
-        "eco-muestreo": {
-          name: "Eco Muestreo · Jewelry",
-          tag: "Concept · handmade jewelry",
-          desc: "Online store demo for a handmade jewelry brand: piece catalog, brand presentation and a responsive interface deployed on Vercel.",
-          role: "Concept, design and development",
-          result: "E-commerce with an artisanal aesthetic, built to highlight each piece and make buying easy.",
-        },
-        "hotel-marea": {
-          name: "Hotel Marea",
-          tag: "Next.js + TypeScript",
-          desc: "Sample web application built with Next.js (App Router) and TypeScript, with persistence through Drizzle ORM and continuous deployment on Vercel.",
-          role: "Full-stack",
-          result:
-            "Modular architecture (app, modules, components, db) designed to scale, with continuous deployment on Vercel.",
-        },
-        aurora: {
-          name: "Aurora · Video Hero",
-          tag: "React + Tailwind (Vite)",
-          desc: "Responsive, interactive landing page built around a single video as the base of the whole page: the clip stays fixed in the background while the content slides over it, reacts to the pointer and responds to scroll.",
-          role: "Full design and development",
-          result:
-            "Serves 720p/1280p/1920p depending on the screen (WebM + MP4), with poster + blur-up, a dock to control the video and reduced-motion support.",
-        },
-        "integracion-ia": {
-          name: "AI Integration",
-          tag: "Meta technologies",
-          desc: "Customer-service chatbot exercise on Meta technologies: token handling and training scoped to a business script.",
-          role: "Concept, integration and training",
-          result:
-            "A complete conversation flow over a closed script, with token handling and responses trained for a specific domain.",
-        },
-        "crud-clientes": {
-          name: "Customer CRUD",
-          tag: ".NET 8 + Angular",
-          desc: "Customer manager (technical test) with a REST API in .NET 8 / EF Core 8 and an Angular frontend with standalone components and signals.",
-          role: "Full-stack · technical test",
-          result:
-            "Complete CRUD with search, pagination, status filters, two-layer validation, a unique anti-duplicate index and Swagger/OpenAPI documentation.",
-        },
-      },
-    },
-
-    about: {
-      seo: {
-        title: "About · Santiago Miranda, Computer Engineer & Cybersecurity specialist | Dox Designs",
-        description:
-          "Who's behind Dox Designs: Santiago Miranda, Computer Engineer with a specialization in Cybersecurity, based in Cali, Colombia. Builds custom websites and keeps them working every month with SEO, AI presence and security.",
-      },
-      word: "ABOUT",
-      kicker: "About — Computer Engineer · Cybersecurity specialist",
-      h1: "About **Me**",
-      bio: "I'm **Santiago Alejandro Miranda Ortiz**, a Computer Engineer with a specialization in Cybersecurity, based in Cali, Colombia and working remotely with clients anywhere. I build custom websites for businesses and then keep them working every month: local SEO, presence in AI search and protection of the data they handle. I come from software development — .NET, Angular, React, SQL Server — and from security, which is why every site I deliver is born hardened, not patched at the end.",
-      summary:
-        "Santiago Miranda (Dox Designs) is a Computer Engineer with a specialization in Cybersecurity, based in Cali, Colombia (GMT-5). He designs and develops custom websites and maintains them under a monthly plan that includes local SEO, presence in AI search and security.",
-      pills: { english: "English C1", github: "GitHub" },
-      photoAlt: (i) => `Santiago Miranda, portrait ${i + 1} of 3`,
-      skills: {
-        kicker: "01 — Technical skills",
-        title: "Skills",
-        groups: {
-          backend: { label: "Backend", items: [".NET 8 / C#", "REST APIs", "OOP", "App architecture"] },
-          frontend: { label: "Frontend", items: ["Angular 19", "TypeScript", "JavaScript", "React", "HTML", "CSS"] },
-          db: { label: "Databases", items: ["SQL Server", "MySQL", "Relational modeling"] },
-          git: { label: "Version control", items: ["Git", "Repository workflows"] },
-          tools: {
-            label: "Other tools",
-            items: ["Python", "Java", "Power BI", "Big Data", "AI assistants", "AutoCAD", "Office"],
-          },
-          soft: {
-            label: "Key skills",
-            items: ["Time management", "Communication", "Teamwork", "Adaptability"],
-          },
-        },
-      },
-      timeline: {
-        kicker: "02 — Background",
-        title: "Experience & Education",
-        items: {
-          dispatcher: {
-            kind: "Experience",
-            title: "Bilingual Dispatcher",
-            place: "Gallant Luxury Transportation",
-            period: "Over 1 year",
-            points: [
-              "Coordinated assignment and dispatch of transportation services, managing schedules and routes.",
-              "Communicated with drivers and clients in English and Spanish, resolving incidents in real time under pressure.",
-              "Kept accurate operational records, ensuring traceability for every service.",
-            ],
-          },
-          degree: {
-            kind: "Education",
-            title: "Computer Engineering",
-            place: "Universidad Autónoma de Occidente · Cali",
-            period: "Jan 2021 – Present",
-            points: ["Undergraduate degree nearing completion, focused on full-stack software development."],
-          },
-          school: {
-            kind: "Education",
-            title: "High school diploma",
-            place: "Colegio Americano de Cali",
-            period: "2014 – 2020",
-            points: [],
-          },
-        },
-      },
-      achievements: {
-        kicker: "03 — Other achievements",
-        items: [
-          "Award-winning experience in intercollegiate Model UN.",
-          "Organizer and promoter of a robotics competition.",
-          "Training in gala protocol.",
-          "Author of the book “Encerrados” (unpublished).",
-        ],
-      },
-      together: {
-        kicker: "Shall we work together?",
-        text: "Always open to new projects and collaborations.",
-        cta: "Contact",
-      },
-    },
-
-    contact: {
-      seo: {
-        title: "Contact · Santiago Miranda | Dox Designs",
-        description:
-          "Let's talk about your project. WhatsApp, email, contact form and social links for Santiago Miranda (Dox Designs), web designer and developer based in Cali, Colombia, working remotely.",
-      },
-      kicker: "Contact",
-      h1: "Let's Work **Together**",
-      intro:
-        "Tell me what you need and I'll reply with a plan and a quote. WhatsApp is fastest; the form and email work just as well.",
-      channels: "Direct channels",
-      schemaName: "Contact · Dox Designs",
     },
 
     privacy: {
@@ -825,7 +441,7 @@ export const en: Content = {
         description:
           "How Dox Designs (Santiago Miranda) handles the personal data of people who visit doxdesigns.dev or get in touch: what's collected, why, for how long, and how to exercise your rights.",
       },
-      kicker: "Legal",
+      rotulo: "Legal",
       h1: "Privacy **policy**",
       updated: "Last updated: September 2026",
       intro:
@@ -880,16 +496,14 @@ export const en: Content = {
   },
 
   a11y: {
-    visorAlt: "Helmet with a black hole spinning in the visor",
     newTab: "(opens in a new tab)",
     breadcrumbHome: "Home",
-    pauseCarousel: "Pause the carousel",
   },
 
   schema: {
     businessDescription:
-      "Custom website design and development from Cali, Colombia, for clients worldwide, with monthly plans that include local SEO, presence in AI search and security. Fast, secure, responsive sites.",
-    catalogName: "Monthly digital growth plans",
+      "Custom websites for small businesses, from Cali, Colombia, for clients anywhere. Santiago Miranda takes care of the site, the Google Business Profile, the reviews, being named in AI answers and the security of the data. Every business gets a quote made to measure.",
+    catalogName: "What can go into your quote",
     offers: [
       {
         name: "Custom websites",
@@ -903,13 +517,11 @@ export const en: Content = {
       },
       {
         name: "Presence in AI search",
-        description:
-          "Content and structured data to get cited in ChatGPT, Perplexity and Google AI Overviews.",
+        description: "Content and structured data to get cited in ChatGPT, Perplexity and Google AI Overviews.",
       },
       {
         name: "Security and compliance",
-        description:
-          "Site hardening, backups, monitoring and technical guidance on GDPR/CCPA-ready privacy setup.",
+        description: "Site hardening, backups, monitoring and technical guidance on GDPR/CCPA-ready privacy setup.",
       },
     ],
     jobTitle: "Web designer and developer · Computer Engineer",
@@ -925,24 +537,18 @@ export const en: Content = {
       ".NET",
       "Angular",
     ],
-    credential: "Specialization in Cybersecurity",
     degree: "Computer Engineering",
     university: "Universidad Autónoma de Occidente",
-    planDescription: (plan) => `Dox Designs ${plan} monthly plan: custom website included.`,
   },
 
   llms: {
     summary:
-      "Dox Designs is the studio of Santiago Miranda, a Computer Engineer with a specialization in Cybersecurity, based in Cali, Colombia (GMT-5) and working remotely with clients worldwide. He designs and develops custom websites for small businesses and maintains them on a monthly plan (USD 110, 220 or 365 a month) that includes local SEO, presence in AI search answers, a monthly telemetry report and security with GDPR/CCPA-ready privacy guidance. He offers a free written audit within 48 hours. Contact: WhatsApp +57 318 981 9384 · santiago.miranda.trabajo@gmail.com.",
+      "DoxDesigns is the studio of Santiago Miranda, a computer engineer completing a specialization in cybersecurity, based in Cali, Colombia (GMT-5) and working remotely with clients anywhere. He builds custom websites for small businesses and takes care of their Google Business Profile, their reviews, their presence in AI answers and the security of their data, including the technical side of privacy law. There are no fixed plans: every business gets a quote made to measure. The audit is free, in writing, within 48 hours. Contact: WhatsApp +57 318 981 9384 · santiago.miranda.trabajo@gmail.com.",
     pages: {
-      home: "Home: the promise, the four specialties, the plans, telemetry, the showcase and security.",
-      plans: "The three monthly plans with pricing, what each includes, the monthly report and subscription FAQs.",
-      services: "What's done every month on each front (SEO, AI, conversion, security), the work cycle and operational FAQs.",
-      security: "How every site is protected: the real headers of doxdesigns.dev itself, data, continuity, domain, what each plan carries and privacy law.",
-      projects: "Nine navigable demos with context, role, stack and result.",
-      about: "Who Santiago Miranda is: education, skills and background.",
-      contact: "WhatsApp, email, contact form and social links.",
-      privacy: "Privacy policy (Law 1581 of 2012, GDPR/CCPA principles).",
+      home: "Home: the chores he takes off your hands, the trades he works with, the four pieces of the service, nine sample pages and how to ask for a quote.",
+      security:
+        "How every site is protected: the real headers of doxdesigns.dev itself, data, continuity, domain and privacy law.",
+      privacy: "Privacy policy.",
     },
   },
 };

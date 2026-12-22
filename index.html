@@ -13,7 +13,7 @@
     <!-- Default metadata (per-page title/description/canonical/og:* are set in <Seo>) -->
     <meta name="author" content="Santiago Miranda" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    <meta name="theme-color" content="#0b0e14" />
+    <meta name="theme-color" content="#120A1F" />
 
     <!-- Favicon & app icons -->
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -24,11 +24,11 @@
 
     <!-- Open Graph (Facebook, LinkedIn, WhatsApp) -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Dox Designs · Santiago Miranda" />
+    <meta property="og:site_name" content="DoxDesigns · Santiago Miranda" />
     <meta property="og:image" content="https://doxdesigns.dev/og-image.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Santiago Miranda — Dox Designs" />
+    <meta property="og:image:alt" content="Santiago Miranda · DoxDesigns" />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -41,36 +41,27 @@
          de la etiqueta html, el og:locale, el canonical y los hreflang los pone cada
          página. -->
 
-    <!-- Modo de rendimiento, antes del primer pintado.
-         Aquí va SOLO la parte barata —la preferencia guardada y las señales que
-         no cuestan nada de leer—, para que el primer frame ya salga en el modo
-         correcto y no haya un salto visual al hidratar. El resto de la
-         detección (el rasterizador y la sonda de fotogramas) vive en
-         src/lib/perf.ts y corre después: no se duplica nada, cada señal está
-         en un solo sitio. -->
+    <!-- Antes del primer pintado: qué versión de la página se va a ver.
+         `js`    hay JavaScript: los renders esperan a su tinta en vez de salir crudos.
+         `rm`    el visitante pidió menos movimiento.
+         `sin3d` teléfonos y movimiento reducido: la versión quieta, sin WebGL.
+         Si el motor no llega a arrancar (un fallo de red, un navegador viejo), a los
+         cinco segundos se quita `js` y los renders salen tal cual. El build saca este
+         bloque a un fichero aparte (ver vite.config.ts): la CSP no admite scripts en línea. -->
     <script>
       (function () {
-        var d = document.documentElement;
-        var guardada = null;
-        try {
-          guardada = localStorage.getItem("dox:perf");
-        } catch (e) {
-          /* modo privado */
-        }
-        if (guardada === "low" || guardada === "high") {
-          d.dataset.perf = guardada;
-          return;
-        }
-        var n = navigator;
-        var bajo =
-          (n.hardwareConcurrency || 8) <= 2 ||
-          (n.deviceMemory || 8) <= 2 ||
-          (n.connection && n.connection.saveData === true);
-        d.dataset.perf = bajo ? "low" : "high";
+        var c = document.documentElement.classList;
+        var rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        c.add("js");
+        if (rm) c.add("rm");
+        if (rm || matchMedia("(max-width:860px)").matches) c.add("sin3d");
+        setTimeout(function () {
+          if (!c.contains("tinta")) c.remove("js");
+        }, 5000);
       })();
     </script>
   </head>
-  <body>
+  <body data-tono="noche">
     <!-- Meta Pixel — fallback para navegadores sin JS. El pixel principal se
          carga desde src/lib/analytics.ts (no inline, para respetar la CSP). -->
     <noscript

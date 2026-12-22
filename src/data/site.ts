@@ -1,46 +1,12 @@
-import {
-  Server,
-  Code2,
-  Database,
-  GitBranch,
-  Wrench,
-  Sparkles,
-  Briefcase,
-  GraduationCap,
-  LayoutTemplate,
-  Bot,
-  Search,
-  Shield,
-  ShieldCheck,
-  Lock,
-  Globe,
-  KeyRound,
-  Monitor,
-  CalendarCheck,
-  Radar,
-  Rocket,
-  RefreshCw,
-  LineChart,
-  type LucideIcon,
-} from "lucide-react";
-import type {
-  PlanId,
-  ProjectSlug,
-  ProjectType,
-  ServiceId,
-  SkillGroupId,
-  TimelineId,
-} from "@/content/types";
-import type { RouteKey } from "@/i18n/locales";
-import type { AnchorKey } from "@/content/types";
+import type { ObraId, PiezaId } from "@/content/types";
 
 /**
  * Datos NEUTROS del sitio: lo que no cambia con el idioma.
  *
- * Iconos, rutas de assets, colores, slugs, stack, enlaces. Todo el texto que
- * un visitante lee vive en `src/content/{es,en}.ts`, indexado por las mismas
- * claves (`ServiceId`, `PlanId`, `ProjectSlug`…) que aparecen aquí. Un
- * componente junta las dos mitades por clave.
+ * Contacto, rutas de imágenes, medidas y enlaces. Todo el texto que un
+ * visitante lee vive en `src/content/{es,en}.ts`, indexado por las mismas
+ * claves (`PiezaId`, `ObraId`) que aparecen aquí. Un componente junta las dos
+ * mitades por clave.
  */
 
 /* ── Contacto ── */
@@ -51,9 +17,7 @@ export const contact = {
   /** Solo el número: el mensaje lo pone cada idioma. */
   whatsappNumber: "573189819384",
   instagram: "https://instagram.com/paradoxxan",
-  instagramHandle: "@paradoxxan",
   github: "https://github.com/Paradoxang",
-  githubHandle: "Paradoxang",
   facebook: "https://www.facebook.com/profile.php?id=61591547326067",
   domain: "doxdesigns.dev",
   /** Coordenadas de Cali, para los datos estructurados de negocio local. */
@@ -65,118 +29,62 @@ export function whatsappUrl(text: string): string {
   return `https://wa.me/${contact.whatsappNumber}?text=${encodeURIComponent(text)}`;
 }
 
-/* ── What I do ──
-   Cada servicio lleva su tarjeta: la variante decide el degradado y el objeto
-   3D que sangra por la esquina. `icon` se conserva porque la página de
-   servicios sigue usándolo en su propio listado. */
-export type VarianteWdid = "modulo" | "astrolabio" | "cristal" | "vela";
+/* ── Imágenes del atlas ──
+   Viven en `public/atlas/` y las prepara `herramientas/activos-construccion.py`
+   (en la carpeta del rediseño). Los renders llegan sin tocar: la tinta se la
+   pone el navegador (`src/atlas/tinta.ts`). */
+export const atlas = (archivo: string) => `/atlas/${archivo}`;
 
-export interface ServiceBase {
-  id: ServiceId;
-  icon: LucideIcon;
-  variante: VarianteWdid;
-  objeto: string;
-  /** Punto del degradado que le toca al punto de la etiqueta. */
-  color: string;
-  /** A dónde lleva el CTA de la tarjeta. */
-  href: { route: RouteKey; anchor?: AnchorKey };
+/** Un render suyo: archivo y medidas, para reservarle el sitio antes de que cargue. */
+export interface Render {
+  src: string;
+  w: number;
+  h: number;
 }
-export const services: ServiceBase[] = [
-  { id: "seo", icon: Search, variante: "modulo", objeto: "wdid_01_modulo", color: "#F0A868", href: { route: "plans" } },
-  { id: "ai", icon: Bot, variante: "astrolabio", objeto: "wdid_02_astrolabio", color: "#E7DCFF", href: { route: "plans" } },
-  { id: "convert", icon: LayoutTemplate, variante: "cristal", objeto: "wdid_03_cristal", color: "#8FA2FF", href: { route: "projects" } },
-  { id: "protect", icon: Shield, variante: "vela", objeto: "wdid_04_vela", color: "#FFB39C", href: { route: "home", anchor: "shield" } },
+const render = (nombre: string, w: number, h: number): Render => ({ src: atlas(`${nombre}.webp`), w, h });
+
+export const renders = {
+  lente: render("m-lente", 1200, 990),
+  sello: render("m-sello", 300, 353),
+  guijarro: render("m-guijarro", 400, 363),
+  vela: render("m-vela", 900, 616),
+  tableta: render("m-tableta", 1500, 892),
+  cinta: render("m-cinta", 760, 495),
+  escudo: render("m-escudo", 520, 613),
+  llave: render("m-llave", 360, 370),
+  nave: render("m-nave", 840, 309),
+} as const;
+
+/** Las poses de Astro que salen de entrada. Al tocarlo pasa por celebra, sorpresa y pulgar (motor.js). */
+export const astros = {
+  saludo: render("astro-saludo", 524, 866),
+  senala: render("astro-senala", 627, 867),
+  soporte: render("astro-soporte", 590, 866),
+  despedida: render("astro-despedida", 574, 859),
+} as const;
+export type PoseAstro = keyof typeof astros;
+
+/** Las cuatro piezas de la lámina IV, en su orden: el render y la clave grabada de cada una. */
+export const piezas: { id: PiezaId; render: Render; clave: string }[] = [
+  { id: "modulo", render: render("m-modulo", 900, 676), clave: "clave-mapa" },
+  { id: "astrolabio", render: render("m-astrolabio", 900, 900), clave: "clave-ia" },
+  { id: "cristal", render: render("m-cristal", 889, 900), clave: "clave-recado" },
+  { id: "boveda", render: render("m-boveda", 928, 1000), clave: "clave-boveda" },
 ];
 
-/* ── Planes de vuelo ──
-   350.000 / 690.000 / 1.150.000 COP al mes (99 / 199 / 329 USD en inglés). Es
-   una escalera de entrada deliberadamente baja: el salto Base→Crecimiento es
-   x2 y el de Crecimiento→Blindaje x1.7, que es el reparto que hace que el del
-   medio se lea como el razonable y no como el caro. Los precios viven en el
-   contenido de cada idioma; aquí solo el orden y cuál se destaca. */
-export interface PlanBase {
-  id: PlanId;
-  /** El del medio: el que se quiere vender. */
-  destacado?: boolean;
-}
-export const planes: PlanBase[] = [{ id: "base" }, { id: "growth", destacado: true }, { id: "shield" }];
-
-/* ── Iconos de las páginas interiores ── */
-export const securityIcons: LucideIcon[] = [ShieldCheck, Lock, Globe, KeyRound];
-export const frontIcons: LucideIcon[] = [Search, Bot, CalendarCheck, ShieldCheck];
-export const cycleIcons: LucideIcon[] = [Radar, Rocket, RefreshCw, LineChart];
-
-/* ── Proyectos ── */
-export interface Project {
-  slug: ProjectSlug;
-  /** Entra en el carrusel del muestrario de la portada.
-      El criterio es uno solo: **¿se puede entrar y moverse por él?** El
-      argumento de la sección es "míralo funcionando", así que un caso sin
-      enlace vivo no pinta nada ahí. */
-  muestrario?: boolean;
-  num: string;
-  tipo: ProjectType;
-  stack: string[];
-  link?: string;
-  demo?: string;
-  mark: string;
-  year: string;
-  featured?: boolean;
-  /** Teaser en video (GIF convertido a MP4/WebM) + poster estático. */
-  preview?: { mp4: string; webm: string; poster: string };
-  /** Aspect ratio del preview en la cover grande. Por defecto panorámico
-   * 1896/888 — solo se pisa si el video de origen no lo es. */
-  previewAspect?: string;
-}
-
-const preview = (slug: string) => ({
-  mp4: `/previews/${slug}-960.mp4`,
-  webm: `/previews/${slug}-960.webm`,
-  poster: `/previews/${slug}-poster.jpg`,
-});
-
-export const projects: Project[] = [
-  { num: "01", slug: "gem-eyes", muestrario: true, preview: preview("gem-eyes"), tipo: "web", stack: ["React", "Tailwind", "Vite", "Vercel"], demo: "https://gem-eyes-web-app.vercel.app/", mark: "GE", year: "2026", featured: true },
-  { num: "02", slug: "dr-adrian", muestrario: true, preview: preview("dr-adrian"), tipo: "web", stack: ["React", "Tailwind", "Vercel", "Responsive"], demo: "https://portfolio-doctor-app.vercel.app/", mark: "DA", year: "2026", featured: true },
-  { num: "03", slug: "calidoso", muestrario: true, preview: preview("calidoso"), tipo: "web", stack: ["React", "Tailwind", "Vercel", "E-commerce"], demo: "https://calidoso-test-app.vercel.app/", mark: "CA", year: "2026", featured: true },
-  { num: "04", slug: "vitalis", muestrario: true, preview: preview("vitalis"), tipo: "web", stack: ["React", "Tailwind", "Vercel", "Responsive"], demo: "https://vitalis-muestreo-app.vercel.app/", mark: "VC", year: "2026", featured: true },
-  { num: "05", slug: "eco-muestreo", muestrario: true, preview: preview("eco-muestreo"), tipo: "web", stack: ["React", "Tailwind", "Vercel", "E-commerce"], demo: "https://eco-muestreo-app-t4p3.vercel.app/", mark: "EM", year: "2026", featured: true },
-  { num: "06", slug: "hotel-marea", muestrario: true, preview: preview("hotel-marea"), tipo: "fullstack", stack: ["Next.js", "TypeScript", "Drizzle ORM", "Vercel"], link: "https://github.com/Paradoxang/hotelmarea-muestreo-app", demo: "https://hotelmarea-muestreo-app.vercel.app", mark: "HM", year: "2026", featured: true },
-  { num: "07", slug: "aurora", preview: preview("aurora"), tipo: "frontend", stack: ["React", "Tailwind", "Vite", "Adaptive video"], link: "https://github.com/Paradoxang/TestWeb1Animated", demo: "https://test-web1-animated12354.vercel.app", mark: "AV", year: "2026" },
-  { num: "08", slug: "integracion-ia", preview: preview("integracion-ia"), tipo: "chatbot", stack: ["IA", "META", "Tokens", "Prompting"], mark: "IA", year: "2025" },
-  { num: "09", slug: "crud-clientes", preview: preview("crud-clientes"), tipo: "fullstack", stack: [".NET 8", "Angular", "EF Core 8", "SQL Server", "Swagger"], link: "https://github.com/Paradoxang/CRUDclientes", mark: "CC", year: "2025" },
-];
-
-/** Los seis navegables: lo que corre dentro de la tableta de la portada. */
-export const muestrario = projects.filter((p) => p.muestrario);
-
-export const tipoIcons: Record<ProjectType, LucideIcon> = {
-  frontend: LayoutTemplate,
-  fullstack: Server,
-  web: Globe,
-  chatbot: Bot,
-};
-/** Por si algún día vuelve un proyecto de escritorio. */
-export const desktopIcon: LucideIcon = Monitor;
-
-/* ── Sobre mí ── */
-export const skillGroups: { id: SkillGroupId; icon: LucideIcon }[] = [
-  { id: "backend", icon: Server },
-  { id: "frontend", icon: Code2 },
-  { id: "db", icon: Database },
-  { id: "git", icon: GitBranch },
-  { id: "tools", icon: Wrench },
-  { id: "soft", icon: Sparkles },
-];
-
-export const timeline: { id: TimelineId; icon: LucideIcon }[] = [
-  { id: "dispatcher", icon: Briefcase },
-  { id: "degree", icon: GraduationCap },
-  { id: "school", icon: GraduationCap },
-];
-
-export const collage = [
-  { src: "/foto-1.webp", ratio: "950 / 1416" },
-  { src: "/foto-3.webp", ratio: "950 / 1179" },
-  { src: "/foto-4.webp", ratio: "950 / 1424" },
+/**
+ * Las nueve páginas de la lámina V, en su orden. Las tres primeras son
+ * trabajos sin publicar: van solo como imagen, sin enlace. Las otras seis son
+ * demos y llevan el suyo.
+ */
+export const obras: { id: ObraId; demo?: string }[] = [
+  { id: "kibou" },
+  { id: "brinco" },
+  { id: "perez-viera" },
+  { id: "calidoso", demo: "https://calidoso-test-app.vercel.app/" },
+  { id: "gem-eyes", demo: "https://gem-eyes-web-app.vercel.app/" },
+  { id: "eco-muestreo", demo: "https://eco-muestreo-app-t4p3.vercel.app/" },
+  { id: "hotel-marea", demo: "https://hotelmarea-muestreo-app.vercel.app" },
+  { id: "dr-adrian", demo: "https://portfolio-doctor-app.vercel.app/" },
+  { id: "vitalis", demo: "https://vitalis-muestreo-app.vercel.app/" },
 ];

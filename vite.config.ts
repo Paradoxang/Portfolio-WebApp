@@ -3,7 +3,6 @@ import fs from "node:fs";
 import crypto from "node:crypto";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import tailwindcss from "@tailwindcss/vite";
 import type {} from "vite-react-ssg"; // augments UserConfig with `ssgOptions`
 import {
   LOCALES,
@@ -31,18 +30,13 @@ function htmlsDe(dir: string): string[] {
 /**
  * `sitemap.xml` con las dos versiones de cada página enlazadas entre sí
  * (`xhtml:link rel="alternate"`), que es como Google quiere saber que
- * `/planes` y `/en/plans` son la misma página en dos idiomas.
+ * `/seguridad` y `/en/security` son la misma página en dos idiomas.
  */
 function sitemap(): string {
   const hoy = new Date().toISOString().slice(0, 10);
   const prioridad: Record<RouteKey, string> = {
     home: "1.0",
-    plans: "0.9",
-    services: "0.9",
     security: "0.8",
-    projects: "0.8",
-    about: "0.6",
-    contact: "0.7",
     privacy: "0.2",
   };
   const urls = LOCALES.flatMap((l: Locale) =>
@@ -89,7 +83,7 @@ function llms(): string {
     ].join("\n");
   };
   return [
-    "# Dox Designs · Santiago Miranda",
+    "# DoxDesigns · Santiago Miranda",
     "",
     `> ${SITE_URL} — diseño y desarrollo web a medida, Cali (Colombia) y remoto. Español e inglés.`,
     "",
@@ -105,7 +99,7 @@ function llms(): string {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
@@ -121,7 +115,7 @@ export default defineConfig({
   },
   ssgOptions: {
     /* Las rutas a prerenderizar salen del mismo mapa de idiomas que usa la
-       app: las siete páginas en los dos idiomas. */
+       app: las tres páginas en los dos idiomas. */
     includedRoutes: () => LOCALES.flatMap((l) => ROUTE_KEYS.map((k) => pathFor(l, k))),
 
     onFinished(dir: string) {

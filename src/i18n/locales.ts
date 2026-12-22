@@ -23,50 +23,37 @@ export const DEFAULT_LOCALE: Locale = "es";
 
 export const SITE_URL = "https://doxdesigns.dev";
 
-/** Las páginas del sitio, por clave estable. Los slugs cambian por idioma. */
-export type RouteKey =
-  | "home"
-  | "plans"
-  | "services"
-  | "security"
-  | "projects"
-  | "about"
-  | "contact"
-  | "privacy";
+/**
+ * Las páginas del sitio, por clave estable. Los slugs cambian por idioma.
+ *
+ * Con el «Atlas del horizonte» la portada lo cuenta todo en seis láminas, así
+ * que quedan tres páginas: la portada, Seguridad y Privacidad. Las que se
+ * retiraron (planes, servicios, proyectos, sobre mí, contacto) redirigen a su
+ * lámina desde `vercel.json`.
+ */
+export type RouteKey = "home" | "security" | "privacy";
 
-export const ROUTE_KEYS: readonly RouteKey[] = [
-  "home",
-  "plans",
-  "services",
-  "security",
-  "projects",
-  "about",
-  "contact",
-  "privacy",
-] as const;
+export const ROUTE_KEYS: readonly RouteKey[] = ["home", "security", "privacy"] as const;
 
 export const ROUTE_SLUGS: Record<Locale, Record<RouteKey, string>> = {
-  es: {
-    home: "",
-    plans: "planes",
-    services: "servicios",
-    security: "seguridad",
-    projects: "proyectos",
-    about: "sobre-mi",
-    contact: "contacto",
-    privacy: "privacidad",
-  },
-  en: {
-    home: "",
-    plans: "plans",
-    services: "services",
-    security: "security",
-    projects: "projects",
-    about: "about",
-    contact: "contact",
-    privacy: "privacy",
-  },
+  es: { home: "", security: "seguridad", privacy: "privacidad" },
+  en: { home: "", security: "security", privacy: "privacy" },
 };
+
+/**
+ * Anclas de la portada. Son los `id` de la maqueta aprobada: las seis láminas
+ * y el bloque del autor. Iguales en los dos idiomas.
+ */
+export const ANCLAS = {
+  despegue: "l1",
+  tiempo: "l2",
+  oficios: "l3",
+  servicios: "l4",
+  paginas: "l5",
+  cotiza: "l6",
+  autor: "autor",
+} as const;
+export type Ancla = keyof typeof ANCLAS;
 
 export function localePrefix(locale: Locale): string {
   return locale === DEFAULT_LOCALE ? "" : `/${locale}`;

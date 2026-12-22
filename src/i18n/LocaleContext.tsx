@@ -2,9 +2,9 @@ import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { Link, type LinkProps } from "react-router-dom";
 import { es } from "@/content/es";
 import { en } from "@/content/en";
-import type { AnchorKey, Content } from "@/content/types";
+import type { Content } from "@/content/types";
 import { whatsappUrl } from "@/data/site";
-import { pathFor, type Locale, type RouteKey } from "./locales";
+import { ANCLAS, pathFor, type Ancla, type Locale, type RouteKey } from "./locales";
 
 /**
  * El idioma, como contexto de React.
@@ -21,9 +21,9 @@ interface LocaleValue {
   locale: Locale;
   t: Content;
   /** Ruta interna de una página, con ancla opcional (por clave, no literal). */
-  href: (key: RouteKey, anchor?: AnchorKey) => string;
-  /** Enlace a WhatsApp con el mensaje del idioma; con plan, el mensaje del plan. */
-  whatsapp: (plan?: string) => string;
+  href: (key: RouteKey, ancla?: Ancla) => string;
+  /** Enlace a WhatsApp con uno de los tres mensajes del idioma ya escrito. */
+  whatsapp: (mensaje: keyof Content["whatsapp"]) => string;
 }
 
 const LocaleContext = createContext<LocaleValue | null>(null);
@@ -34,8 +34,8 @@ export function LocaleProvider({ locale, children }: { locale: Locale; children:
     return {
       locale,
       t,
-      href: (key, anchor) => pathFor(locale, key, anchor ? t.anchors[anchor] : undefined),
-      whatsapp: (plan) => whatsappUrl(plan ? t.contact.whatsappPlan(plan) : t.contact.whatsappMessage),
+      href: (key, ancla) => pathFor(locale, key, ancla ? ANCLAS[ancla] : undefined),
+      whatsapp: (mensaje) => whatsappUrl(t.whatsapp[mensaje]),
     };
   }, [locale]);
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
@@ -54,15 +54,15 @@ export function useT(): Content {
 
 /**
  * `<Link>` que apunta a una página por clave. `to` acepta la clave y, si hace
- * falta, `anchor` la sección.
+ * falta, `ancla` la lámina.
  */
 export function L({
   to,
-  anchor,
+  ancla,
   ...rest
-}: Omit<LinkProps, "to"> & { to: RouteKey; anchor?: AnchorKey }) {
+}: Omit<LinkProps, "to"> & { to: RouteKey; ancla?: Ancla }) {
   const { href } = useLocale();
-  return <Link to={href(to, anchor)} {...rest} />;
+  return <Link to={href(to, ancla)} {...rest} />;
 }
 
 /**
@@ -72,7 +72,7 @@ export function L({
  */
 export function Rich({
   text,
-  strong = "font-bold text-ink",
+  strong,
   as: Strong = "strong",
 }: {
   text: string;

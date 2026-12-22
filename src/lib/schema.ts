@@ -1,6 +1,6 @@
-import type { Content, Faq, PlanId } from "@/content/types";
-import { contact, planes, projects } from "@/data/site";
-import { SITE_URL, urlFor, type Locale, type RouteKey } from "@/i18n/locales";
+import type { Content, Faq } from "@/content/types";
+import { contact } from "@/data/site";
+import { ANCLAS, SITE_URL, urlFor, type Locale, type RouteKey } from "@/i18n/locales";
 
 /**
  * Datos estructurados (Schema.org) del sitio.
@@ -30,16 +30,14 @@ export function siteGraph(t: Content, locale: Locale) {
       {
         "@type": "ProfessionalService",
         "@id": IDS.business,
-        name: "Dox Designs",
-        alternateName: "Dox Designs — Santiago Miranda",
+        name: "DoxDesigns",
+        alternateName: ["Dox Designs", "DoxDesigns · Santiago Miranda"],
         description: t.schema.businessDescription,
         url: urlFor(locale, "home"),
         image: OG_IMAGE,
         logo: LOGO,
         email: contact.email,
         telephone: "+57-318-981-9384",
-        priceRange: "$$",
-        currenciesAccepted: "COP, USD",
         founder: { "@id": IDS.person },
         address: {
           "@type": "PostalAddress",
@@ -75,7 +73,7 @@ export function siteGraph(t: Content, locale: Locale) {
         "@id": IDS.person,
         name: "Santiago Miranda",
         alternateName: "Santiago Alejandro Miranda Ortiz",
-        url: urlFor(locale, "about"),
+        url: `${urlFor(locale, "home")}#${ANCLAS.autor}`,
         image: OG_IMAGE,
         jobTitle: t.schema.jobTitle,
         worksFor: { "@id": IDS.business },
@@ -89,11 +87,6 @@ export function siteGraph(t: Content, locale: Locale) {
             credentialCategory: "degree",
             name: t.schema.degree,
           },
-          {
-            "@type": "EducationalOccupationalCredential",
-            credentialCategory: "specialization",
-            name: t.schema.credential,
-          },
         ],
         sameAs,
       },
@@ -101,7 +94,7 @@ export function siteGraph(t: Content, locale: Locale) {
         "@type": "WebSite",
         "@id": IDS.website,
         url: urlFor(locale, "home"),
-        name: "Dox Designs — Santiago Miranda",
+        name: "DoxDesigns · Santiago Miranda",
         inLanguage: t.meta.htmlLang,
         publisher: { "@id": IDS.business },
       },
@@ -156,91 +149,5 @@ export function faqPage(items: Faq[]) {
       name: f.q,
       acceptedAnswer: { "@type": "Answer", text: f.a },
     })),
-  };
-}
-
-/** "350.000" → 350000; "99" → 99. */
-function precioNumerico(s: string): number {
-  return Number(s.replace(/[.,\s]/g, ""));
-}
-
-/** Los tres planes como servicios con su oferta mensual. */
-export function plansSchema(t: Content, locale: Locale) {
-  const url = urlFor(locale, "plans");
-  return {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    "@id": `${url}#plans`,
-    name: t.pages.plans.plansTitle,
-    itemListElement: planes.map((p, i) => {
-      const plan = t.plans.items[p.id as PlanId];
-      return {
-        "@type": "ListItem",
-        position: i + 1,
-        item: {
-          "@type": "Service",
-          name: `${plan.name} — Dox Designs`,
-          description: `${t.schema.planDescription(plan.name)} ${plan.includes.join(". ")}.`,
-          provider: { "@id": IDS.business },
-          serviceType: t.schema.catalogName,
-          url: `${url}#${p.id}`,
-          offers: {
-            "@type": "Offer",
-            url: `${url}#${p.id}`,
-            price: precioNumerico(plan.price),
-            priceCurrency: t.plans.currency,
-            availability: "https://schema.org/InStock",
-            priceSpecification: {
-              "@type": "UnitPriceSpecification",
-              price: precioNumerico(plan.price),
-              priceCurrency: t.plans.currency,
-              unitCode: "MON",
-              billingIncrement: 1,
-            },
-          },
-        },
-      };
-    }),
-  };
-}
-
-/** El muestrario como lista de obras, con su demo en vivo. */
-export function projectsSchema(t: Content, locale: Locale) {
-  const url = urlFor(locale, "projects");
-  return {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    "@id": `${url}#projects`,
-    name: t.pages.projects.table.caption,
-    itemListElement: projects.map((p, i) => {
-      const txt = t.pages.projects.items[p.slug];
-      return {
-        "@type": "ListItem",
-        position: i + 1,
-        item: {
-          "@type": "CreativeWork",
-          name: txt.name,
-          description: txt.desc,
-          url: `${url}#${p.slug}`,
-          ...(p.demo ? { sameAs: p.demo } : {}),
-          creator: { "@id": IDS.person },
-          dateCreated: p.year,
-          keywords: p.stack.join(", "),
-          genre: t.pages.projects.types[p.tipo],
-        },
-      };
-    }),
-  };
-}
-
-/** La página de contacto, enlazada al negocio. */
-export function contactSchema(t: Content, locale: Locale) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "ContactPage",
-    "@id": `${urlFor(locale, "contact")}#contact`,
-    name: t.pages.contact.schemaName,
-    url: urlFor(locale, "contact"),
-    mainEntity: { "@id": IDS.business },
   };
 }
