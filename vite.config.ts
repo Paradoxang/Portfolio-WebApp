@@ -105,6 +105,12 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    /* Vite mete en el CSS, como `data:`, los archivos de menos de 4 KB. Una
+       letra así la rechazaría la CSP (`font-src 'self'`), así que las letras
+       salen siempre como archivo. */
+    assetsInlineLimit: (archivo) => (/\.woff2?$/i.test(archivo) ? false : undefined),
+  },
   server: {
     watch: {
       // Don't watch heavy source images sitting in the project root.

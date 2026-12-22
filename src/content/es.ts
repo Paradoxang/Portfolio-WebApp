@@ -537,7 +537,7 @@ export const es: Content = {
 
   llms: {
     summary:
-      "DoxDesigns es el estudio de Santiago Miranda, ingeniero informático de Cali, Colombia, que cursa la especialización en ciberseguridad. Hace páginas web a la medida para negocios y se encarga de su perfil de Google, de sus reseñas, de que salgan en las respuestas de la IA y de la seguridad de sus datos, con la parte técnica de la Ley 1581. No tiene planes fijos: cada negocio recibe una cotización a su medida. El diagnóstico es gratis, por escrito, en 48 horas. Contacto: WhatsApp +57 318 981 9384 · santiago.miranda.trabajo@gmail.com.",
+      "DoxDesigns es el estudio de Santiago Miranda, ingeniero informático de Cali, Colombia, que cursa la especialización en ciberseguridad. Hace páginas web a la medida para negocios y se encarga de su perfil de Google, de sus reseñas, de que salgan en las respuestas de la IA y de la seguridad de sus datos, con la parte técnica de la Ley 1581. Cada negocio recibe una cotización a su medida. El diagnóstico es gratis, por escrito, en 48 horas. Contacto: WhatsApp +57 318 981 9384 · santiago.miranda.trabajo@gmail.com.",
     pages: {
       home: "Portada: las tareas que te quito de encima, los oficios con los que trabajo, las cuatro piezas del servicio, nueve páginas de muestra y cómo pedir la cotización.",
       security:

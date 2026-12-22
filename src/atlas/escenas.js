@@ -66,7 +66,8 @@ class Circunferencia extends THREE.Curve {
  */
 export function crearEscenas(m) {
   const { $, $$, clamp, lerp, suave, prog, aLaVista, irA, est, html, oir } = m;
-  const renderers = [], texturas = [];
+  const renderers = [], texturas = [], escenarios = [];
+  const nuevaEscena = () => { const s = new THREE.Scene(); escenarios.push(s); return s; };
   const cargador = new THREE.TextureLoader();
   const plana = (c, extra = {}) => { const mat = new THREE.MeshBasicMaterial({ color: c, ...extra }); mat.toneMapped = false; return mat; };
   function circulo(R, c, op = 1) {
@@ -190,7 +191,7 @@ export function crearEscenas(m) {
   /* ---------- I · the armillary sphere: his astronaut turns to follow you inside it ---------- */
   function crearEsfera() {
     const escena = $('#l1 .escena'), canvas = $('#c-esfera'), pista = $('#l1 .pista-3d'), cartel = $('#l1 .cartel');
-    const renderer = lienzo(canvas), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+    const renderer = lienzo(canvas), scene = nuevaEscena(), cam = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
     cam.position.set(0, 0, 10);
     iluminar(renderer, scene);
     const raiz = new THREE.Group(); scene.add(raiz);
@@ -349,7 +350,7 @@ export function crearEscenas(m) {
   /* ---------- IV · the orbit: the four pieces turn around the black hole. Drag the one in front to turn it; click another to bring it. ---------- */
   function crearOrbita() {
     const sec = $('#l4'), escena = $('.escena', sec), canvas = $('#c-orbita'), numero = $('.numero', sec), cartelas = $$('.cartela', sec), pista = $('.pista-3d', sec);
-    const renderer = lienzo(canvas), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+    const renderer = lienzo(canvas), scene = nuevaEscena(), cam = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
     cam.position.set(0, 1.7, 11.5); cam.lookAt(0, 0, 0);
     iluminar(renderer, scene);
     const raiz = new THREE.Group(); raiz.rotation.z = 0.1; scene.add(raiz);
@@ -475,9 +476,14 @@ export function crearEscenas(m) {
   /** Gives back the two WebGL contexts and puts the plates as the server sent them. */
   function soltar() {
     // the context is not thrown away: if the page starts again on the same canvases (a hot reload), it is still good
-    renderers.forEach((r) => { r.resetState(); r.dispose(); });
+    renderers.forEach((r) => { r.resetState(); r.dispose(); r.domElement.style.cursor = ''; r.domElement.classList.remove('agarra'); });
     texturas.forEach((t) => t.dispose());
     Object.values(GEO).forEach((g) => g.dispose());
+    // what each scene made for itself: its own geometry and every material
+    const sueltos = new Set(Object.values(GEO));
+    const suelta = (x) => { if (x && !sueltos.has(x)) { sueltos.add(x); x.dispose(); } };
+    escenarios.forEach((e) => e.traverse((o) => { suelta(o.geometry); (Array.isArray(o.material) ? o.material : [o.material]).forEach(suelta); }));
+    m.$$('.pista-3d').forEach((p) => p.classList.remove('usada'));
     if (esfera) {
       const s = esfera.escena.style;
       s.clipPath = ''; s.removeProperty('--ix'); s.removeProperty('--iy'); s.removeProperty('--ir');

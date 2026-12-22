@@ -5,6 +5,8 @@
 /* the plate label sits where the seam of dots has thinned out, as on the six plates (top:106px) */
 .interior .lamina{padding:172px var(--m) 108px}
 .interior .cabeza{padding-top:176px;padding-bottom:96px}
+/* on paper the accent is printed in violet with the orange plate behind it: orange type on cream is too faint to read */
+.interior .papel h1 em{color:var(--uv);text-shadow:calc(5px + var(--desv)) calc(4px + var(--desv)) 0 var(--fundido)}
 .interior .ancho{position:relative;z-index:5;max-width:1240px}
 .interior .columna-texto{position:relative;z-index:5;max-width:820px}
 
@@ -75,6 +77,7 @@ html:root .duda summary{font-optical-sizing:none;font-variation-settings:"opsz" 
   /* reading pages: the text keeps clear of the frame, which on a phone runs 19 px from the edge */
   .interior .lamina{padding:164px calc(var(--m) + 10px) 84px}
   .interior .cabeza{padding-top:164px;padding-bottom:76px}
+  .interior .papel h1 em{text-shadow:3px 3px 0 var(--fundido)}
   .interior h1{font-size:clamp(40px,11.5vw,56px)}
   .interior .noche h2,.interior .uv h2{text-shadow:2px 2px 0 var(--uv)}
   .interior .uv h2{text-shadow:2px 2px 0 var(--vacio)}

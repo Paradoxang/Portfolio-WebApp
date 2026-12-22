@@ -45,8 +45,10 @@ export function iniciar(textos) {
   const RM = html.classList.contains('rm');
   // the script in the document head has already said «no 3D» for phones and reduced motion
   const quiere3d = portada && !html.classList.contains('sin3d') && hayWebgl();
+  // the engine's own «no 3D» (no WebGL, or the scenes never came) goes away when it stops; the document's stays
+  const sinTresD = () => { if (html.classList.contains('sin3d')) return; html.classList.add('sin3d'); deshacer.push(() => html.classList.remove('sin3d')); };
   if (portada) {
-    if (!quiere3d) html.classList.add('sin3d');
+    if (!quiere3d) sinTresD();
     // crossing the phone width changes which version runs: start again in the right one
     oir(matchMedia('(max-width:860px)'), 'change', () => location.reload());
   }
@@ -65,7 +67,17 @@ export function iniciar(textos) {
   // progress of a pinned plate: 0 when its top reaches the top of the window, 1 when it lets go
   const prog = (id) => clamp((scrollY - lam[id].top) / Math.max(1, lam[id].alto - vh));
   const aLaVista = (id) => scrollY + vh > lam[id].top && scrollY < lam[id].top + lam[id].alto;
-  const irA = (id, q) => scrollTo({ top: lam[id].top + q * (lam[id].alto - vh), behavior: RM ? 'auto' : 'smooth' });
+  const irA = (id, q) => { const top = lam[id].top + q * (lam[id].alto - vh); tinta.adelantar(top); scrollTo({ top, behavior: RM ? 'auto' : 'smooth' }); };
+  // a link to a place on this same page: what will be on screen there is inked while the page travels
+  oir(document, 'click', (e) => {
+    const a = e.target instanceof Element ? e.target.closest('a[href*="#"]') : null;
+    if (!a) return;
+    let destino = null;
+    try { const u = new URL(a.href, location.href); if (u.pathname === location.pathname && u.hash.length > 1) destino = document.getElementById(decodeURIComponent(u.hash.slice(1))); } catch { destino = null; }
+    if (!destino) return;
+    const margen = parseFloat(getComputedStyle(destino).scrollMarginTop) || 0, tope = Math.max(0, html.scrollHeight - innerHeight);
+    tinta.adelantar(clamp(scrollY + destino.getBoundingClientRect().top - margen, 0, tope));
+  });
 
   /* ---------- the header band takes the ink of the plate under it ---------- */
   let irisLlena = false;
@@ -190,7 +202,7 @@ export function iniciar(textos) {
     const fin = el.textContent, car = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789°′·';
     let f = 0; const total = 30;
     el.setAttribute('aria-label', fin);
-    deshacer.push(() => { el.textContent = fin; });
+    deshacer.push(() => { el.textContent = fin; el.removeAttribute('aria-label'); });
     (function paso() {
       f++;
       el.textContent = [...fin].map((c, i) => (c === ' ' || i < (f / total) * fin.length ? c : car[(Math.random() * car.length) | 0])).join('');
@@ -340,16 +352,41 @@ export function iniciar(textos) {
     rEstela.style.strokeDashoffset = (rLargo - naveL).toFixed(1);
   }
 
+  /* ---------- arriving at a named place (/#l6, or from one of the retired addresses) ----------
+     The page keeps moving under that place while it settles: the wheel is set up, the 3D layout pulls plate II up,
+     the fonts come in. Until the reader touches something, the named plate is put back where it belongs each time. */
+  let llegada = null;
+  try { if (location.hash.length > 1) llegada = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch { llegada = null; }
+  const alLugar = () => { if (vivo && llegada) llegada.scrollIntoView({ behavior: 'instant', block: 'start' }); };
+  if (llegada) {
+    const yaEsSuyo = () => { llegada = null; };
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((tipo) => oir(window, tipo, yaEsSuyo, { passive: true }));
+    oir(window, 'hashchange', yaEsSuyo);
+    luego(yaEsSuyo, 6000);   // time enough for the fonts and the scenes; after that the page is the reader's
+    requestAnimationFrame(alLugar);
+    oir(window, 'load', alLugar);
+    document.fonts?.ready.then(alLugar);
+  }
+
   /* ================= start: with the two scenes, or the still version ================= */
   function arrancar3d(escenas) {
     const { esfera, orbita, soltar } = escenas;
     deshacer.push(soltar);
+    // The 3D layout pulls plate II up under the first one, so everything below it moves. What is on screen has to stay
+    // put. Browsers with scroll anchoring see to that; Safari has none, so the place is held by hand here.
+    const enVista = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+    const fija = llegada || (scrollY > 4 ? $$('.lamina', main).find(enVista) : null);
+    const antes = fija ? fija.getBoundingClientRect().top : 0;
+    html.style.overflowAnchor = 'none';
     html.classList.add('con3d');
     montarPaginas();
     medir();
     let forzar = true, rt = 0;
     const ajustar = () => { if (!vivo) return; medir(); esfera.ajustar(); orbita.ajustar(); trazarRuta(); forzar = true; };
     ajustar();
+    if (fija) { const corr = fija.getBoundingClientRect().top - antes; if (Math.abs(corr) > 1) scrollBy({ top: corr, left: 0, behavior: 'instant' }); }
+    html.style.overflowAnchor = '';
+    alLugar();
     esfera.paso(0, true); orbita.paso(0, true);   // first frame of both now: shaders and textures are ready before you get there
     oir(window, 'resize', () => { sinReloj(rt); rt = luego(ajustar, 120); });
     oir(window, 'load', ajustar);
@@ -385,7 +422,7 @@ export function iniciar(textos) {
   /* ---------- still version: no WebGL. The header ink still follows the plate, and on phones (not with reduced motion)
      the ship rides the right edge as a scroll mark and the astronaut turns when you swipe him. ---------- */
   function arrancarQuieta() {
-    html.classList.remove('con3d'); html.classList.add('sin3d');
+    html.classList.remove('con3d'); sinTresD();
     if (RM || !('IntersectionObserver' in window)) tareas.forEach((li) => li.classList.add('hecho'));
     else { // phone: each task is struck when it comes up the screen
       const io = vigilar(new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('hecho'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -38% 0px' }));
@@ -435,10 +472,15 @@ export function iniciar(textos) {
       (mod) => {
         if (!vivo) return;
         medir();
+        // the scenes listen on their own line: if they break halfway, their listeners go with them
+        const corteEscenas = new AbortController();
+        deshacer.push(() => corteEscenas.abort());
+        const oirEscena = (el, tipo, fn, op) => el.addEventListener(tipo, fn, { ...(op || {}), signal: corteEscenas.signal });
         let escenas;
         try {
-          escenas = mod.crearEscenas({ $, $$, clamp, lerp, suave, prog, aLaVista, irA, est, html, oir, luego, vivo: () => vivo, iris: (v) => { irisLlena = v; } });
+          escenas = mod.crearEscenas({ $, $$, clamp, lerp, suave, prog, aLaVista, irA, est, html, oir: oirEscena, luego, vivo: () => vivo, iris: (v) => { irisLlena = v; } });
         } catch (e) {
+          corteEscenas.abort();
           console.warn('[atlas] sin WebGL: versión quieta', e);
           arrancarQuieta();
           return;

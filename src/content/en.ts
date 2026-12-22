@@ -543,7 +543,7 @@ export const en: Content = {
 
   llms: {
     summary:
-      "DoxDesigns is the studio of Santiago Miranda, a computer engineer completing a specialization in cybersecurity, based in Cali, Colombia (GMT-5) and working remotely with clients anywhere. He builds custom websites for small businesses and takes care of their Google Business Profile, their reviews, their presence in AI answers and the security of their data, including the technical side of privacy law. There are no fixed plans: every business gets a quote made to measure. The audit is free, in writing, within 48 hours. Contact: WhatsApp +57 318 981 9384 · santiago.miranda.trabajo@gmail.com.",
+      "DoxDesigns is the studio of Santiago Miranda, a computer engineer completing a specialization in cybersecurity, based in Cali, Colombia (GMT-5) and working remotely with clients anywhere. He builds custom websites for small businesses and takes care of their Google Business Profile, their reviews, their presence in AI answers and the security of their data, including the technical side of privacy law. Every business gets a quote made to measure. The audit is free, in writing, within 48 hours. Contact: WhatsApp +57 318 981 9384 · santiago.miranda.trabajo@gmail.com.",
     pages: {
       home: "Home: the chores he takes off your hands, the trades he works with, the four pieces of the service, nine sample pages and how to ask for a quote.",
       security:

@@ -111,7 +111,7 @@ canvas.agarra{cursor:grabbing !important}
 .enlace{position:relative;font-size:16px;text-decoration:none;border-bottom:1.5px solid var(--lila);padding-bottom:3px}
 
 /* his renders: every one carries a printed twin, a dotted plate that slips out of register */
-html.js img[data-tinta]:not([data-pronta],.lista){visibility:hidden}
+html.js img[data-tinta]:not([data-pronta],.entintada){visibility:hidden}
 .modelo{position:relative;display:block}
 .modelo img{position:relative;width:100%}
 .modelo::before{content:"";position:absolute;inset:0;transform:translate(calc(13px + var(--desv)),calc(11px + var(--desv)));

@@ -31,18 +31,8 @@ export function Home() {
       cuenta: t.astro.cuenta,
       todas: t.astro.todas,
     });
-    /* Quien llega con un ancla (`/#l6`, o desde una ruta retirada) cae donde
-       la lámina estaba ANTES de que el motor armara la rueda; se le lleva a
-       donde quedó. */
-    const ancla = decodeURIComponent(window.location.hash.slice(1));
-    const destino = ancla ? document.getElementById(ancla) : null;
-    const cuadro = destino
-      ? requestAnimationFrame(() => destino.scrollIntoView({ behavior: "instant", block: "start" }))
-      : 0;
-    return () => {
-      cancelAnimationFrame(cuadro);
-      detener();
-    };
+    // quien llega con un ancla (`/#l6`, o desde una ruta retirada) lo coloca el motor, que sabe cuándo se mueve la página
+    return detener;
   }, [t]);
 
   return (

@@ -229,12 +229,25 @@ function nombreDe(src: string): string {
   return n.startsWith("astro-") ? "astro" : n;
 }
 
+/** Lo que se espera a un render antes de darlo por perdido y enseñarlo sin tinta. */
+const ESPERA_MAX = 8000;
+
 function cargar(src: string): Promise<HTMLImageElement> {
   return new Promise((bien, mal) => {
     const im = new Image();
     im.decoding = "async";
-    im.onload = () => bien(im);
-    im.onerror = () => mal(new Error(`no carga ${src}`));
+    const reloj = window.setTimeout(() => {
+      im.onload = im.onerror = null;
+      mal(new Error(`tarda demasiado ${src}`));
+    }, ESPERA_MAX);
+    im.onload = () => {
+      clearTimeout(reloj);
+      bien(im);
+    };
+    im.onerror = () => {
+      clearTimeout(reloj);
+      mal(new Error(`no carga ${src}`));
+    };
     im.src = src;
   });
 }
@@ -251,16 +264,35 @@ function aDataUrl(lienzo: HTMLCanvasElement): Promise<string> {
   });
 }
 
+/** Lo que no se ve todavía espera a un rato libre, pero poco: con el 3D andando casi no los hay. */
 const ocioso: (f: () => void) => void =
   typeof requestIdleCallback === "function"
-    ? (f) => requestIdleCallback(f, { timeout: 400 })
+    ? (f) => requestIdleCallback(f, { timeout: 120 })
     : (f) => setTimeout(f, 30);
+
+const enPantalla = (el: Element) => {
+  const r = el.getBoundingClientRect();
+  return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+};
+
+/** Un render en la fila. Su archivo se pide aparte: la fila solo ordena el trabajo de dibujar. */
+interface Tarea {
+  /** Para qué imágenes es, y con qué pedido: si ya ninguna lo quiere, no se dibuja. */
+  para: { img: HTMLImageElement; pedido: string }[];
+  /** Pedida por adelantado (otra pose, otro ángulo): nadie la espera en pantalla, pero se quiere. */
+  adelantada: boolean;
+  origen?: HTMLImageElement;
+  dibujar(origen: HTMLImageElement): Promise<void>;
+  fallar(e: unknown): void;
+}
 
 export interface Entintador {
   /** Cambia la imagen de origen (otra pose de Astro, otro ángulo del astronauta) y la pasa a tinta. */
   cambiar(img: HTMLImageElement, src: string): void;
   /** Deja preparadas otras imágenes al tamaño de `img`, para que el cambio sea inmediato. */
   preparar(img: HTMLImageElement, fuentes: string[]): void;
+  /** La página va a saltar a `y` (px del documento): lo que se verá allí se pasa a tinta ya, antes que lo demás. */
+  adelantar(y: number): void;
   detener(): void;
 }
 
@@ -274,56 +306,116 @@ export function entintar(raiz: ParentNode): Entintador {
   const pedida = new WeakMap<HTMLImageElement, string>();
   /** Ancho de caja con el que se entintó cada una, para rehacerla si cambia. */
   const anchos = new WeakMap<HTMLImageElement, number>();
-  const cola: (() => Promise<void>)[] = [];
+  const cola: Tarea[] = [];
+  const enCola = new Map<string, Tarea>();
+  /** Las del sitio al que va la página (un enlace del menú): van antes incluso que lo que pasa por pantalla de camino. */
+  const primeras = new WeakSet<HTMLImageElement>();
   let ocupado = false;
+
+  const vigente = (t: Tarea) => t.adelantada || t.para.some((q) => pedida.get(q.img) === q.pedido);
+  const aLaVista = (t: Tarea) => t.para.some((q) => pedida.get(q.img) === q.pedido && enPantalla(q.img));
+  const esperada = (t: Tarea) => t.para.some((q) => pedida.get(q.img) === q.pedido && primeras.has(q.img));
 
   function siguiente() {
     if (ocupado || !vivo) return;
-    const tarea = cola.shift();
-    if (!tarea) return;
+    // lo que ya nadie quiere (otra pose, otro ancho de ventana) sale de la fila sin dibujarse
+    for (let i = cola.length - 1; i >= 0; i--) {
+      const t = cola[i];
+      if (vigente(t)) continue;
+      cola.splice(i, 1);
+      t.fallar(new Error("pedido viejo"));
+    }
+    const prontas = cola.filter((t) => t.origen);
+    if (!prontas.length) return;
+    // primero el sitio al que se va y lo que está en pantalla; lo demás, por orden de llegada
+    const visible = prontas.find(esperada) ?? prontas.find(aLaVista);
+    const tarea = visible ?? prontas[0];
+    const origen = tarea.origen as HTMLImageElement;
+    cola.splice(cola.indexOf(tarea), 1);
     ocupado = true;
-    ocioso(() => {
-      tarea().finally(() => {
+    const correr = () => {
+      if (!vivo) return;
+      tarea.dibujar(origen).finally(() => {
         ocupado = false;
         siguiente();
       });
-    });
+    };
+    if (visible) setTimeout(correr, 0);
+    else ocioso(correr);
   }
 
   /** Una imagen pasada a tinta a `w` × `h` px de CSS, como `data:`. Se guarda: pedirla dos veces no la rehace. */
-  function hacer(src: string, receta: Receta, suelo: Suelo, cw: number, ch: number): Promise<string> {
+  function hacer(
+    src: string,
+    receta: Receta,
+    suelo: Suelo,
+    cw: number,
+    ch: number,
+    para?: { img: HTMLImageElement; pedido: string }
+  ): Promise<string> {
     let escala = Math.min(devicePixelRatio || 1, MAX_DENSIDAD);
     if (cw * ch * escala * escala > MAX_PIXELES) escala = Math.sqrt(MAX_PIXELES / (cw * ch));
     const w = Math.max(1, Math.round(cw * escala));
     const h = Math.max(1, Math.round(ch * escala));
     const clave = `${src}|${receta}|${suelo}|${w}x${h}`;
     const ya = hechas.get(clave);
-    if (ya) return ya;
+    if (ya) {
+      // sigue en la fila: que cuente también para quien la pide ahora
+      const t = enCola.get(clave);
+      if (t) {
+        if (para) t.para.push(para);
+        else t.adelantada = true;
+      }
+      return ya;
+    }
     const paso =
       receta === "autor" ? PASO_AUTOR : receta === "riso" ? (ch >= 600 ? PASO_RISO_GRANDE : PASO) : ch < ALTO_CHICO ? PASO_CHICO : PASO;
     const promesa = new Promise<string>((bien, mal) => {
-      cola.push(async () => {
-        try {
-          if (!ctx) throw new Error("sin lienzo 2D");
-          const im = await cargar(src);
-          // otra pose de Astro tiene otra proporción que la caja: manda el alto y el ancho sale de la imagen
-          const prop = im.naturalWidth / Math.max(1, im.naturalHeight);
-          const wf = Math.abs(prop - w / h) > 0.01 ? Math.max(1, Math.round(h * prop)) : w;
-          lienzo.width = wf;
-          lienzo.height = h;
-          ctx.clearRect(0, 0, wf, h);
-          ctx.imageSmoothingQuality = "high";
-          ctx.drawImage(im, 0, 0, wf, h);
-          const datos = ctx.getImageData(0, 0, wf, h);
-          pasar(datos.data, wf, h, { receta, suelo, nombre: nombreDe(src), celda: paso * escala });
-          ctx.putImageData(datos, 0, 0);
-          bien(await aDataUrl(lienzo));
-        } catch (e) {
+      const tarea: Tarea = {
+        para: para ? [para] : [],
+        adelantada: !para,
+        fallar(e) {
+          enCola.delete(clave);
           hechas.delete(clave);
           mal(e);
+        },
+        async dibujar(im) {
+          enCola.delete(clave);
+          try {
+            if (!ctx) throw new Error("sin lienzo 2D");
+            // otra pose de Astro tiene otra proporción que la caja: manda el alto y el ancho sale de la imagen
+            const prop = im.naturalWidth / Math.max(1, im.naturalHeight);
+            const wf = Math.abs(prop - w / h) > 0.01 ? Math.max(1, Math.round(h * prop)) : w;
+            lienzo.width = wf;
+            lienzo.height = h;
+            ctx.clearRect(0, 0, wf, h);
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(im, 0, 0, wf, h);
+            const datos = ctx.getImageData(0, 0, wf, h);
+            pasar(datos.data, wf, h, { receta, suelo, nombre: nombreDe(src), celda: paso * escala });
+            ctx.putImageData(datos, 0, 0);
+            bien(await aDataUrl(lienzo));
+          } catch (e) {
+            hechas.delete(clave);
+            mal(e);
+          }
+        },
+      };
+      enCola.set(clave, tarea);
+      cola.push(tarea);
+      // el archivo se pide ya, fuera de la fila: uno que no contesta no detiene a los demás
+      cargar(src).then(
+        (im) => {
+          tarea.origen = im;
+          siguiente();
+        },
+        (e) => {
+          const i = cola.indexOf(tarea);
+          if (i < 0) return;
+          cola.splice(i, 1);
+          tarea.fallar(e);
         }
-      });
-      siguiente();
+      );
     });
     hechas.set(clave, promesa);
     return promesa;
@@ -342,11 +434,11 @@ export function entintar(raiz: ParentNode): Entintador {
     if (pedida.get(img) === pedido) return;
     pedida.set(img, pedido);
     anchos.set(img, cw);
-    hacer(src, receta, suelo, cw, ch).then(
+    hacer(src, receta, suelo, cw, ch, { img, pedido }).then(
       (url) => {
         if (!vivo || pedida.get(img) !== pedido) return;
         img.src = url;
-        img.classList.add("lista");
+        img.classList.add("entintada");
         // si la pose nueva es más ancha o más estrecha, la caja cambia sola: que eso no cuente como «rehacer»
         img
           .decode()
@@ -363,7 +455,7 @@ export function entintar(raiz: ParentNode): Entintador {
         // sin tinta, mejor el render tal cual que un hueco
         if (!vivo || pedida.get(img) !== pedido) return;
         if (!("pronta" in img.dataset)) img.src = src;
-        img.classList.add("lista");
+        img.classList.add("entintada");
       }
     );
   }
@@ -372,7 +464,12 @@ export function entintar(raiz: ParentNode): Entintador {
   document.documentElement.classList.add("tinta");
 
   const imagenes = Array.from(raiz.querySelectorAll<HTMLImageElement>("img[data-tinta]"));
-  for (const img of imagenes) if (!img.dataset.fuente) img.dataset.fuente = img.getAttribute("src") || "";
+  /** Cómo llegó cada imagen, para dejarla igual al parar. */
+  const deOrigen = new Map<HTMLImageElement, { src: string | null; fuente: string | undefined }>();
+  for (const img of imagenes) {
+    deOrigen.set(img, { src: img.getAttribute("src"), fuente: img.dataset.fuente });
+    if (!img.dataset.fuente) img.dataset.fuente = img.getAttribute("src") || "";
+  }
 
   const cerca = new IntersectionObserver(
     (entradas) => {
@@ -416,12 +513,33 @@ export function entintar(raiz: ParentNode): Entintador {
       const suelo = (img.dataset.suelo as Suelo) || "noche";
       for (const src of fuentes) hacer(src, receta, suelo, cw, ch).catch(() => undefined);
     },
+    adelantar(y) {
+      const alto = innerHeight;
+      for (const img of imagenes) {
+        const r = img.getBoundingClientRect();
+        if (!r.width || !r.height) continue;
+        const arriba = r.top + scrollY;
+        if (arriba + r.height < y - alto * 0.25 || arriba > y + alto * 1.25) continue;
+        primeras.add(img);
+        poner(img);
+      }
+      siguiente();
+    },
     detener() {
       vivo = false;
       cola.length = 0;
+      enCola.clear();
       clearTimeout(espera);
       cerca.disconnect();
       talla.disconnect();
+      // todo vuelve a como lo dejó React: el render de origen, sin marcas
+      for (const [img, o] of deOrigen) {
+        if (o.src !== null) img.setAttribute("src", o.src);
+        if (o.fuente === undefined) delete img.dataset.fuente;
+        else img.dataset.fuente = o.fuente;
+        img.classList.remove("entintada");
+      }
+      document.documentElement.classList.remove("tinta");
     },
   };
 }

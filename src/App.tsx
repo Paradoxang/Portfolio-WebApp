@@ -26,9 +26,10 @@ function Shell() {
   useEffect(() => {
     loadAnalytics();
   }, []);
+  // solo la ruta: bajar a una lámina (`/#l4`) no es otra página vista
   useEffect(() => {
-    trackPageView(location.pathname + location.hash);
-  }, [location]);
+    trackPageView(location.pathname);
+  }, [location.pathname]);
 
   return (
     <>
