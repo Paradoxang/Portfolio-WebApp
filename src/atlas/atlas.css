@@ -148,6 +148,8 @@ h1 .ln{display:inline-block}
 .pegatina{--w:clamp(112px,min(9vw,15.6vh),132px);border-radius:50%;width:var(--w);margin:calc((56px - var(--w))/2) 0;transform:rotate(-8deg);transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
 .pegatina svg,.matasello svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:url(#tinta)}
 .pegatina:hover,.pegatina:focus-visible{transform:rotate(-3deg) scale(1.06)}
+/* English: the ticket is shorter and the last line of the standfirst longer, so the postmark would sit right under its last word */
+@media (min-width:861px){html:lang(en) .pegatina{margin-left:26px}}
 .ms-aro{font-family:var(--sans);font-size:17.5px;font-weight:600;letter-spacing:.7px;fill:currentColor}
 .ms-cifra{font-family:var(--serif);font-style:italic;font-weight:700;font-size:62px;letter-spacing:-1px;font-optical-sizing:none;font-variation-settings:"opsz" 7;fill:currentColor}
 .ms-pie{font-family:var(--sans);font-size:17px;font-weight:600;letter-spacing:1.5px;fill:currentColor}
