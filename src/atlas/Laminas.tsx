@@ -448,27 +448,32 @@ function Cotiza() {
           <p>{t.l6.contesto.p}</p>
           <div className="invitacion">
             <p className="rot">{t.l6.invitacion.rot}</p>
-            <h3>
-              {t.l6.invitacion.h3[0]}
-              <span className="cifra">{t.l6.invitacion.h3[1]}</span>
-              {t.l6.invitacion.h3[2]}
-            </h3>
-            <p>{t.l6.invitacion.p}</p>
-            <a
-              className="boton"
-              href={whatsapp("diagnostico")}
-              target="_blank"
-              rel="noopener"
-              onClick={() => trackContact("whatsapp")}
-            >
-              {t.l6.invitacion.boton}
-            </a>
-            <p className="correo">
-              {t.l6.invitacion.correo}
-              <a href={`mailto:${contact.email}`} onClick={() => trackContact("email")}>
-                {contact.email}
+            {/* dos cajas para la columna ancha: el texto a la izquierda y el talón, con las dos formas de escribirle, a la derecha */}
+            <div className="inv-texto">
+              <h3>
+                {t.l6.invitacion.h3[0]}
+                <span className="cifra">{t.l6.invitacion.h3[1]}</span>
+                {t.l6.invitacion.h3[2]}
+              </h3>
+              <p>{t.l6.invitacion.p}</p>
+            </div>
+            <div className="inv-talon">
+              <a
+                className="boton"
+                href={whatsapp("diagnostico")}
+                target="_blank"
+                rel="noopener"
+                onClick={() => trackContact("whatsapp")}
+              >
+                {t.l6.invitacion.boton}
               </a>
-            </p>
+              <p className="correo">
+                {t.l6.invitacion.correo}
+                <a href={`mailto:${contact.email}`} onClick={() => trackContact("email")}>
+                  {contact.email}
+                </a>
+              </p>
+            </div>
             <Astro pose="soporte" />
           </div>
         </div>

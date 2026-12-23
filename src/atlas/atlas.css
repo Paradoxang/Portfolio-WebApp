@@ -419,7 +419,9 @@ html:not(.rm) .pegatina{animation:sella .34s 1.2s cubic-bezier(.3,1.6,.5,1) back
 .invitacion::before{z-index:-2;transform:translate(calc(13px + var(--desv)),calc(13px + var(--desv)));background:radial-gradient(circle,var(--uv) 0 2.4px,transparent 2.8px) 0 0/7px 7px}
 .invitacion::after{z-index:-1;background:var(--hueso)}
 .invitacion .rot{font-family:var(--cur);font-size-adjust:none;font-weight:var(--pc);font-style:italic;font-size:15px;line-height:22px;color:#4a2bb8;padding-bottom:14px;margin-bottom:18px;border-bottom:2px dashed rgba(18,10,31,.38)}
-.invitacion h3{font-size:clamp(26px,2.3vw,32px);line-height:1.08;margin:0 0 10px}
+/* the heading turns after its comma («…por escrito, / en 48 horas.»): this width never leaves «horas.» alone on a line */
+.invitacion h3{font-size:clamp(26px,2.3vw,32px);line-height:1.08;margin:0 0 10px;max-width:14.6em}
+html:lang(en) .invitacion h3{max-width:11.5em}
 html:root .invitacion h3{font-variation-settings:"opsz" 11}
 html:root .invitacion h3 .cifra{font-variation-settings:"opsz" 6;font-weight:800}   /* the 4 keeps its diagonal and its bar: it must never read «18 horas» */
 .invitacion p{font-size:17px}
@@ -428,6 +430,26 @@ html:root .invitacion h3 .cifra{font-variation-settings:"opsz" 6;font-weight:800
 .invitacion .astro{left:calc(100% + 22px);bottom:-6px;height:clamp(150px,(100cqw - 548px) * 1.6,250px)}
 @container (max-width:650px){.invitacion .astro{display:none}}
 .invitacion .correo{font-size:14.5px;overflow-wrap:anywhere}
+/* a wide column (screens from about 1420 px): the ticket takes the whole column instead of leaving it empty. The text
+   sits on the left, the two ways to write him on a stub at the right, and Astro stands on its edge. The heading and
+   its line keep clear of his lane. --ah is his height; his picture is .68 as wide as it is tall. */
+@container (min-width:800px){
+  .contesto>*{--ah:clamp(176px,19.5cqw,250px)}
+  .contesto h2{max-width:calc(100% - var(--ah)*.68 - 84px)}
+  .contesto>p{max-width:calc(100% - var(--ah)*.68 - 52px);text-wrap:balance}
+  .invitacion{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(24px,3.6cqw,52px);max-width:1320px;padding:30px clamp(34px,4.2cqw,44px) 34px;--corte:67px}
+  .invitacion .rot{grid-column:1/-1;margin-bottom:20px}
+  .inv-texto{align-self:center}
+  .invitacion h3{font-size:clamp(32px,3.7cqw,46px);margin-bottom:12px}
+  .invitacion .inv-texto p{font-size:clamp(17px,1.72cqw,20px);max-width:36em;text-wrap:balance}
+  /* the stub: its perforation runs from the rule under «Invitación» to the foot of the ticket */
+  .inv-talon{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;margin:-20px 0 -34px;padding:20px 0 34px clamp(24px,3.6cqw,52px);border-left:2px dashed rgba(18,10,31,.38)}
+  .invitacion .inv-talon .boton{margin:0 0 14px}
+  .invitacion .inv-talon .correo{font-size:15px}
+  .invitacion .inv-talon .correo a{display:block}   /* the address under its label: the stub stays as narrow as the button, so the heading keeps its two lines */
+  .invitacion .astro{left:auto;right:36px;bottom:calc(100% - 12px);height:var(--ah)}
+}
+@container (min-width:900px){.invitacion .inv-talon .correo a{display:inline}}
 
 /* ================= pie: el horizonte ================= */
 .pie{min-height:74vh;padding:110px var(--m) 40px;border-top:0}
