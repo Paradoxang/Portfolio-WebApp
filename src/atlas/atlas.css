@@ -120,9 +120,14 @@ html.js img[data-tinta]:not([data-pronta],.entintada){visibility:hidden}
 
 /* Astro, the copilot: one per plate. He winks now and then, leans when you point at him and answers when touched */
 .astro{position:absolute;z-index:7;background:none;border:0;padding:0;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:flota 5.5s ease-in-out infinite alternate}
-.astro img{height:100%;width:auto;max-width:none;filter:drop-shadow(8px 10px 0 rgba(10,5,20,.35));transition:transform .25s cubic-bezier(.3,1.5,.5,1);animation:guino 9s ease-in-out infinite}
-.astro:hover img,.astro:focus-visible img{transform:scale(1.07) rotate(-4deg)}
-.astro.salta img{animation:salta .55s cubic-bezier(.3,1.6,.5,1)}
+.astro .cuerpo{position:relative;display:block;height:100%;filter:drop-shadow(8px 10px 0 rgba(10,5,20,.35));transition:transform .25s cubic-bezier(.3,1.5,.5,1);animation:guino 9s ease-in-out infinite}
+.astro:hover .cuerpo,.astro:focus-visible .cuerpo{transform:scale(1.07) rotate(-4deg)}
+.astro.salta .cuerpo{animation:salta .55s cubic-bezier(.3,1.6,.5,1)}
+/* the mascot is Nova: over the picture there is a canvas where llamas.ts burns the fire of the head, and then it takes its place */
+.cuerpo img{display:block;height:100%;width:auto;max-width:none}
+.cuerpo .llamas{z-index:auto;opacity:0;pointer-events:none;cursor:inherit}
+.cuerpo.arde img{opacity:0}
+.cuerpo.arde .llamas{opacity:1}
 @keyframes flota{from{transform:translateY(-7px) rotate(-1.2deg)}to{transform:translateY(7px) rotate(1.4deg)}}
 @keyframes guino{0%,90%,100%{rotate:0deg}93%{rotate:-7deg}96.5%{rotate:6deg}}
 @keyframes salta{0%{translate:0 0;scale:1}40%{translate:0 -26px;scale:1.06 .96}100%{translate:0 0;scale:1}}
@@ -158,7 +163,7 @@ h1 .ln{display:inline-block}
 #l1 .astro{right:calc(var(--m) - 6px);bottom:84px;height:clamp(84px,12.5vh,116px)}
 /* the astronaut as a picture, placed where the WebGL one will stand (same numbers as crearEsfera in atlas.js) */
 @property --pr{syntax:"<length>";inherits:false;initial-value:7px}
-.cartel{--h:min(103.55vh,63.61vw);--pr:7px;position:absolute;z-index:1;left:71%;top:calc(51.744vh - var(--h)*.36);height:var(--h);width:calc(var(--h)*.7475);max-width:none;transform:translateX(-50%);pointer-events:none;user-select:none;
+.cartel{--h:min(92.16vh,56.61vw);--pr:7px;position:absolute;z-index:1;left:71%;top:calc(51.744vh - var(--h)*.516);height:var(--h);width:calc(var(--h)*.7475);max-width:none;transform:translateX(-50%);pointer-events:none;user-select:none;
   -webkit-mask:radial-gradient(circle,#000 var(--pr),transparent calc(var(--pr) + .6px)) 0 0/12.73px 12.73px,radial-gradient(circle,#000 var(--pr),transparent calc(var(--pr) + .6px)) 6.365px 6.365px/12.73px 12.73px;
   mask:radial-gradient(circle,#000 var(--pr),transparent calc(var(--pr) + .6px)) 0 0/12.73px 12.73px,radial-gradient(circle,#000 var(--pr),transparent calc(var(--pr) + .6px)) 6.365px 6.365px/12.73px 12.73px}
 .viva .cartel{visibility:hidden}
@@ -498,14 +503,14 @@ html:root .invitacion h3 .cifra{font-variation-settings:"opsz" 6;font-weight:800
    ===================================================================== */
 .sin3d .pista{height:auto}
 .sin3d .escena{position:relative;height:auto;min-height:100svh;overflow:visible;display:grid;grid-template-columns:1fr 1fr;gap:40px var(--m);align-items:center;padding:170px var(--m) 150px}
-.sin3d canvas,.sin3d .cartel,.sin3d .guia,.sin3d .iris,.sin3d .amarre,.sin3d .pista-3d,.sin3d .ruta,.sin3d .numero,.sin3d .tableta,.sin3d .ficha-obra,.sin3d .flechas,.sin3d .constelacion{display:none}
+.sin3d canvas:not(.llamas),.sin3d .cartel,.sin3d .guia,.sin3d .iris,.sin3d .amarre,.sin3d .pista-3d,.sin3d .ruta,.sin3d .numero,.sin3d .tableta,.sin3d .ficha-obra,.sin3d .flechas,.sin3d .constelacion{display:none}
 .sin3d .titular,.sin3d .tiempo,.sin3d .orbita-cab,.sin3d .columna,.sin3d .cartelas,.sin3d .arco,.sin3d .hoyo{position:relative;inset:auto;left:auto;right:auto;top:auto;bottom:auto;transform:none;width:auto;height:auto;max-width:none}
 .sin3d .columna{display:block}
 .sin3d .quieta{display:block;position:relative;width:min(100%,560px);aspect-ratio:1;justify-self:center}
 .sin3d .quieta svg{position:absolute;inset:0;width:100%;height:100%}
 .sin3d .quieta img{position:absolute;left:15%;top:6%;width:70%;height:auto;user-select:none;-webkit-user-drag:none;
-  /* a circle of 44% of the wrapper, written in the image's own box (70% wide, 93.65% high) */
-  -webkit-mask-image:radial-gradient(ellipse 62.86% 46.98% at 50% 46.98%,#000 98.5%,transparent 100%);mask-image:radial-gradient(ellipse 62.86% 46.98% at 50% 46.98%,#000 98.5%,transparent 100%)}
+  /* the suit is cut by the dial and the flames are never cropped: the mask is the dial's circle below the ball and nothing above it */
+  -webkit-mask:radial-gradient(ellipse 67.2% 50.2% at 50% 45.3%,#000 98.5%,transparent 100%),linear-gradient(#000 0 60%,transparent 60%);mask:radial-gradient(ellipse 67.2% 50.2% at 50% 45.3%,#000 98.5%,transparent 100%),linear-gradient(#000 0 60%,transparent 60%)}
 .sin3d #l1 .escena{padding-bottom:190px}
 @media (min-width:861px){.sin3d h1{font-size:calc(clamp(46px,min(7.8vw,14.6vh),134px) * var(--esc))}}
 .sin3d .titular{order:1}

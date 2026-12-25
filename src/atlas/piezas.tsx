@@ -64,7 +64,10 @@ export function Modelo({
   );
 }
 
-/** Astro, el copiloto: uno por lámina. Lo que hace al tocarlo vive en `motor.js`. */
+/**
+ * El copiloto, que ahora es Nova: uno por lámina. Lo que hace al tocarlo vive en `motor.js`. El lienzo vacío va
+ * encima de su imagen: ahí hace arder `llamas.ts` el fuego de la cabeza cuando está en pantalla.
+ */
 export function Astro({ pose, chico, adios }: { pose: PoseAstro; chico?: boolean; adios?: boolean }) {
   const { t } = useLocale();
   return (
@@ -75,7 +78,19 @@ export function Astro({ pose, chico, adios }: { pose: PoseAstro; chico?: boolean
       data-talla={chico ? "p" : undefined}
       aria-label={adios ? t.astro.ariaAdios : t.astro.aria}
     >
-      <Tinta render={astros[pose]} lazy={!chico} />
+      <span className="cuerpo">
+        <img
+          src={astros[pose].src}
+          data-tinta="nova"
+          data-bola={astros[pose].bola.join(",")}
+          alt=""
+          width={astros[pose].w}
+          height={astros[pose].h}
+          loading={chico ? undefined : "lazy"}
+          draggable={false}
+        />
+        <canvas className="llamas" />
+      </span>
     </button>
   );
 }

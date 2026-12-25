@@ -55,12 +55,25 @@ export const renders = {
   nave: render("m-nave", 840, 309),
 } as const;
 
-/** Las poses de Astro que salen de entrada. Al tocarlo pasa por celebra, sorpresa y pulgar (motor.js). */
+/** La mascota es Nova. En el código conserva el nombre `astro` de la anterior, para que la página no cambie en nada más. */
+export interface RenderNova extends Render {
+  /** Dónde está la bola de su cabeza (centro x del ancho; centro y y radio del alto), para que `llamas.ts` mueva el fuego. */
+  bola: readonly [number, number, number];
+}
+const nova = (pose: string, w: number, h: number, ...bola: [number, number, number]): RenderNova => ({
+  ...render(`nova-${pose}`, w, h),
+  bola,
+});
+
+/** Las poses que salen de entrada y las tres por las que pasa al tocarla: celebra, sorpresa y pulgar (motor.js). */
 export const astros = {
-  saludo: render("astro-saludo", 524, 866),
-  senala: render("astro-senala", 627, 867),
-  soporte: render("astro-soporte", 590, 866),
-  despedida: render("astro-despedida", 574, 859),
+  saludo: nova("saludo", 405, 600, 0.604, 0.3575, 0.172),
+  senala: nova("senala", 445, 600, 0.3704, 0.3589, 0.1824),
+  soporte: nova("soporte", 338, 600, 0.5467, 0.3437, 0.1549),
+  despedida: nova("despedida", 322, 600, 0.4786, 0.2909, 0.1606),
+  celebra: nova("celebra", 417, 600, 0.4878, 0.3582, 0.1704),
+  sorpresa: nova("sorpresa", 297, 600, 0.4813, 0.3497, 0.1557),
+  pulgar: nova("pulgar", 339, 600, 0.5325, 0.3605, 0.1822),
 } as const;
 export type PoseAstro = keyof typeof astros;
 

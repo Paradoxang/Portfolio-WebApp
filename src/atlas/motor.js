@@ -11,6 +11,8 @@
 //  · the words it writes (the wheel's voice, Astro's log) come from the content of each language.
 //  · his renders and Astro are inked in the browser at the size they are shown (tinta.ts); the study switches
 //    ?tinta, ?tipo and ?rm are gone.
+import { astros as poses } from '@/data/site';
+import { prender } from './llamas';
 import { entintar } from './tinta';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -56,6 +58,8 @@ export function iniciar(textos) {
   const est = { t: 0, vel: 0 };
   const tinta = entintar(document);
   deshacer.push(() => tinta.detener());
+  // the fire of Nova's head burns while it is on screen (not with reduced motion)
+  if (!RM) { const llamas = prender(document); deshacer.push(() => llamas.detener()); }
 
   /* ---------- layout, measured once per resize instead of every frame ---------- */
   const lam = {}; let vh = innerHeight, tonos = [];
@@ -185,7 +189,7 @@ export function iniciar(textos) {
     let k = 0;
     oir(b, 'click', () => {
       k = (k + 1) % ciclo.length;
-      tinta.cambiar(img, `/atlas/astro-${ciclo[k]}.webp`);
+      img.dataset.bola = poses[ciclo[k]].bola.join(','); tinta.cambiar(img, poses[ciclo[k]].src);
       b.classList.remove('salta'); void b.offsetWidth; b.classList.add('salta');
       hallados.add(i);
       const total = astros.filter((a) => a.offsetParent).length;
@@ -193,7 +197,7 @@ export function iniciar(textos) {
       bitacora.classList.add('ver'); sinReloj(avisoT); avisoT = luego(() => bitacora.classList.remove('ver'), 2600);
     });
     // the next pose is ready before he is touched
-    oir(b, 'pointerenter', () => tinta.preparar(img, ciclo.map((p) => `/atlas/astro-${p}.webp`)), { once: true });
+    oir(b, 'pointerenter', () => tinta.preparar(img, ciclo.map((p) => poses[p].src)), { once: true });
   });
   deshacer.push(() => { bitacora.textContent = ''; bitacora.classList.remove('ver'); astros.forEach((b) => b.classList.remove('salta')); });
 
@@ -461,8 +465,8 @@ export function iniciar(textos) {
     if (!RM) {
       const quieta = $('.quieta'), foto = $('img', quieta), ANG = ['l90', 'l60', 'l30', '00', 'r30', 'r60', 'r90'];
       let x0 = null, i0 = 3, idx = 3, cargadas = false;
-      oir(quieta, 'pointerdown', (e) => { x0 = e.clientX; i0 = idx; if (!cargadas) { cargadas = true; tinta.preparar(foto, ANG.map((a) => `/atlas/pan-${a}.webp`)); } });
-      oir(window, 'pointermove', (e) => { if (x0 === null) return; const n = clamp(i0 + Math.round((e.clientX - x0) / 34), 0, 6); if (n !== idx) { idx = n; tinta.cambiar(foto, `/atlas/pan-${ANG[n]}.webp`); } });
+      oir(quieta, 'pointerdown', (e) => { x0 = e.clientX; i0 = idx; if (!cargadas) { cargadas = true; tinta.preparar(foto, ANG.map((a) => `/atlas/nova-giro-${a}.webp`)); } });
+      oir(window, 'pointermove', (e) => { if (x0 === null) return; const n = clamp(i0 + Math.round((e.clientX - x0) / 34), 0, 6); if (n !== idx) { idx = n; tinta.cambiar(foto, `/atlas/nova-giro-${ANG[n]}.webp`); } });
       const fin = () => { x0 = null; }; oir(window, 'pointerup', fin); oir(window, 'pointercancel', fin);
     }
   }

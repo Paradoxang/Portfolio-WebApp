@@ -1,5 +1,5 @@
 /**
- * Sus renders, Astro y su foto, pasados a las tintas de la página en el
+ * Los renders, Nova y la foto de Santiago, pasados a las tintas de la página en el
  * navegador y al tamaño exacto al que se ven.
  *
  * En la maqueta la trama venía horneada en cada imagen (`herramientas/
@@ -9,11 +9,14 @@
  * píxeles, con el mismo paso que los puntos de CSS (7 px): media celda para
  * los renders y un tercio para los pequeños.
  *
- * Las tres recetas son las del script, cuenta por cuenta:
+ * Tres recetas:
  *
- *  · `tres`   renders y Astro: rampa fría de cinco tintas con trama a 45° y,
- *             donde el render era cálido, rampa naranja de tres a 75°.
- *  · `riso`   el astronauta de la portada: violeta y naranja mezclados suave.
+ *  · `tres`   renders: rampa fría de cinco tintas con trama a 45° y, donde el
+ *             render era cálido, rampa naranja de tres a 75°.
+ *  · `nova`   Nova, a cualquier tamaño y sobre cualquier suelo: violeta y
+ *             naranja mezclados suave. Es la risografía de la portada con la
+ *             parte fría más abierta: el traje sigue negro, pero en las
+ *             láminas de noche se le ven las solapas y los pliegues.
  *  · `autor`  su foto: una sola tinta sobre papel hueso.
  *
  * El `<img>` no se cambia por otro nodo: recibe el resultado como `data:`
@@ -24,7 +27,7 @@
  */
 
 type Tinta = readonly [number, number, number];
-type Receta = "tres" | "riso" | "autor";
+type Receta = "tres" | "nova" | "autor";
 type Suelo = "noche" | "uv" | "fundido" | "hueso";
 
 const hx = (h: string): Tinta => [
@@ -45,16 +48,15 @@ const SUELOS: Record<Suelo, { frio: Tinta[]; fuego: Tinta[] }> = {
   hueso: { frio: rampa("#120A1F", "#3A1E9E", "#6A3DF0", "#9C83F7", "#D6C8FF"), fuego: FUEGO },
 };
 
-const RISO_FRIO = rampa("#0B0514", "#2A1466", "#6A3DF0", "#B9A2FF", "#F4EBDD");
-const RISO_FUEGO = rampa("#3D0E00", "#C43A06", "#FF6A1A", "#FFC46B", "#FFF3DC");
+const NOVA_FRIO = rampa("#0B0514", "#2A1466", "#6A3DF0", "#B9A2FF", "#F4EBDD");
+const NOVA_FUEGO = rampa("#3D0E00", "#C43A06", "#FF6A1A", "#FFC46B", "#FFF3DC");
 const PAPEL = hx("#F4EBDD");
 const VACIO = hx("#120A1F");
 
 /**
  * Entre qué luminancias se estira cada render (percentiles 3 y 97 dentro de su
  * silueta). Las saca `herramientas/activos-construccion.py` del archivo
- * entero; aquí no se pueden medir, porque la imagen llega ya reducida. Astro
- * comparte un solo rango para no cambiar de tinta al cambiar de pose.
+ * entero; aquí no se pueden medir, porque la imagen llega ya reducida.
  */
 const RANGOS: Record<string, readonly [number, number]> = {
   "m-lente": [0.2489, 0.9527],
@@ -70,7 +72,6 @@ const RANGOS: Record<string, readonly [number, number]> = {
   "m-escudo": [0.1113, 0.851],
   "m-llave": [0.1416, 0.8862],
   "m-nave": [0.071, 0.8734],
-  astro: [0.0992, 0.7922],
 };
 
 /** Lo que cada render necesitó de propio tras la revisión a ciegas de la ronda 3. */
@@ -84,8 +85,8 @@ const AJUSTES: Record<string, { gamma?: number; gammaFuego?: number; fuegoPlano?
 const PASO = 7 / 2;
 const PASO_CHICO = 7 / 3;
 const PASO_AUTOR = 4;
-const PASO_RISO_GRANDE = 5;
-/** Por debajo de esta altura un render es «pequeño»: la nave, el Astro de la portada. */
+const PASO_NOVA_GRANDE = 5;
+/** Por debajo de esta altura un render es «pequeño»: la nave, una Nova de teléfono. */
 const ALTO_CHICO = 180;
 /** Techo de píxeles por imagen: por encima, se dibuja algo más pequeña y el navegador la estira. */
 const MAX_PIXELES = 1_300_000;
@@ -94,12 +95,15 @@ const MAX_DENSIDAD = 2;
 const DEG = Math.PI / 180;
 const fija = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
-/** Curva de potencia en tabla: `lum ** gamma` sin llamar a `Math.pow` por píxel. */
-function tabla(gamma: number): Float32Array {
+/** Curva de potencia en tabla: `(lum / techo) ** gamma` sin llamar a `Math.pow` por píxel. */
+function tabla(gamma: number, techo = 1): Float32Array {
   const t = new Float32Array(1025);
-  for (let i = 0; i <= 1024; i++) t[i] = Math.pow(i / 1024, gamma);
+  for (let i = 0; i <= 1024; i++) t[i] = Math.pow(fija(i / 1024 / techo), gamma);
   return t;
 }
+/** Las dos curvas de Nova. `escenas.js` lleva las mismas cuentas en su sombreador: se cambian juntas. */
+const CURVA_NOVA_FRIO = tabla(0.66, 0.85);
+const CURVA_NOVA_FUEGO = tabla(1.1);
 
 interface Trama {
   cx: number;
@@ -142,6 +146,40 @@ interface Opciones {
   celda: number;
 }
 
+/** Pasa a la tinta de Nova un recorte que empieza en (`x0`, `y0`) de su imagen: la trama cae donde caería en la entera. */
+export function pasarNova(px: Uint8ClampedArray, w: number, h: number, celda: number, x0 = 0, y0 = 0) {
+  const filo = 1.1 / celda;
+  const fria = trama(celda, 30);
+  const calida = trama(celda, 75);
+  const gFrio = CURVA_NOVA_FRIO;
+  const gFuego = CURVA_NOVA_FUEGO;
+  const tmp = new Uint8ClampedArray(4);
+  for (let y = 0, o = 0; y < h; y++) {
+    for (let x = 0; x < w; x++, o += 4) {
+      if (px[o + 3] === 0) continue;
+      const r = px[o];
+      const g = px[o + 1];
+      const b = px[o + 2];
+      const q = (((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255) * 1024) | 0;
+      // el fuego: lo cálido (naranja, crema) contra el traje violeta
+      const cal = g > b * 0.9 ? fija((r - b - 40) / 70) * fija((r - 120) / 60) : 0;
+      tinta(tmp, 0, NOVA_FRIO, gFrio[q], umbral(fria, x + x0, y + y0), filo);
+      let c0 = tmp[0];
+      let c1 = tmp[1];
+      let c2 = tmp[2];
+      if (cal > 0) {
+        tinta(tmp, 0, NOVA_FUEGO, gFuego[q], umbral(calida, x + x0, y + y0), filo);
+        c0 += (tmp[0] - c0) * cal;
+        c1 += (tmp[1] - c1) * cal;
+        c2 += (tmp[2] - c2) * cal;
+      }
+      px[o] = c0;
+      px[o + 1] = c1;
+      px[o + 2] = c2;
+    }
+  }
+}
+
 function pasar(px: Uint8ClampedArray, w: number, h: number, op: Opciones) {
   const filo = 1.1 / op.celda;
 
@@ -163,40 +201,7 @@ function pasar(px: Uint8ClampedArray, w: number, h: number, op: Opciones) {
     return;
   }
 
-  if (op.receta === "riso") {
-    const fria = trama(op.celda, 30);
-    const calida = trama(op.celda, 75);
-    const gFrio = tabla(0.85);
-    const gFuego = tabla(1.1);
-    const c: [number, number, number] = [0, 0, 0];
-    const tmp = new Uint8ClampedArray(4);
-    for (let y = 0, o = 0; y < h; y++) {
-      for (let x = 0; x < w; x++, o += 4) {
-        if (px[o + 3] === 0) continue;
-        const r = px[o];
-        const g = px[o + 1];
-        const b = px[o + 2];
-        const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-        const q = (lum * 1024) | 0;
-        // el disco de acreción: lo cálido (naranja, crema) contra el traje violeta
-        const cal = g > b * 0.9 ? fija((r - b - 40) / 70) * fija((r - 120) / 60) : 0;
-        tinta(tmp, 0, RISO_FRIO, gFrio[q], umbral(fria, x, y), filo);
-        c[0] = tmp[0];
-        c[1] = tmp[1];
-        c[2] = tmp[2];
-        if (cal > 0) {
-          tinta(tmp, 0, RISO_FUEGO, gFuego[q], umbral(calida, x, y), filo);
-          c[0] += (tmp[0] - c[0]) * cal;
-          c[1] += (tmp[1] - c[1]) * cal;
-          c[2] += (tmp[2] - c[2]) * cal;
-        }
-        px[o] = c[0];
-        px[o + 1] = c[1];
-        px[o + 2] = c[2];
-      }
-    }
-    return;
-  }
+  if (op.receta === "nova") return pasarNova(px, w, h, op.celda);
 
   const { frio, fuego } = SUELOS[op.suelo];
   const aj = AJUSTES[op.nombre] ?? {};
@@ -223,16 +228,22 @@ function pasar(px: Uint8ClampedArray, w: number, h: number, op: Opciones) {
   }
 }
 
-/** `/atlas/m-lente.webp` → `m-lente`; cualquier pose de Astro → `astro`. */
-function nombreDe(src: string): string {
-  const n = src.slice(src.lastIndexOf("/") + 1).replace(/\.\w+$/, "");
-  return n.startsWith("astro-") ? "astro" : n;
+/** `/atlas/m-lente.webp` → `m-lente`. */
+const nombreDe = (src: string) => src.slice(src.lastIndexOf("/") + 1).replace(/\.\w+$/, "");
+
+/** El lienzo y el paso de trama que tocan a una caja de `cw` × `ch` px de CSS. */
+export function medidas(receta: Receta, cw: number, ch: number) {
+  let escala = Math.min(devicePixelRatio || 1, MAX_DENSIDAD);
+  if (cw * ch * escala * escala > MAX_PIXELES) escala = Math.sqrt(MAX_PIXELES / (cw * ch));
+  const paso =
+    receta === "autor" ? PASO_AUTOR : receta === "nova" && ch >= 600 ? PASO_NOVA_GRANDE : ch < ALTO_CHICO ? PASO_CHICO : PASO;
+  return { w: Math.max(1, Math.round(cw * escala)), h: Math.max(1, Math.round(ch * escala)), celda: paso * escala };
 }
 
 /** Lo que se espera a un render antes de darlo por perdido y enseñarlo sin tinta. */
 const ESPERA_MAX = 8000;
 
-function cargar(src: string): Promise<HTMLImageElement> {
+export function cargar(src: string): Promise<HTMLImageElement> {
   return new Promise((bien, mal) => {
     const im = new Image();
     im.decoding = "async";
@@ -287,7 +298,7 @@ interface Tarea {
 }
 
 export interface Entintador {
-  /** Cambia la imagen de origen (otra pose de Astro, otro ángulo del astronauta) y la pasa a tinta. */
+  /** Cambia la imagen de origen (otra pose de Nova, otro ángulo de su cabeza) y la pasa a tinta. */
   cambiar(img: HTMLImageElement, src: string): void;
   /** Deja preparadas otras imágenes al tamaño de `img`, para que el cambio sea inmediato. */
   preparar(img: HTMLImageElement, fuentes: string[]): void;
@@ -353,10 +364,7 @@ export function entintar(raiz: ParentNode): Entintador {
     ch: number,
     para?: { img: HTMLImageElement; pedido: string }
   ): Promise<string> {
-    let escala = Math.min(devicePixelRatio || 1, MAX_DENSIDAD);
-    if (cw * ch * escala * escala > MAX_PIXELES) escala = Math.sqrt(MAX_PIXELES / (cw * ch));
-    const w = Math.max(1, Math.round(cw * escala));
-    const h = Math.max(1, Math.round(ch * escala));
+    const { w, h, celda } = medidas(receta, cw, ch);
     const clave = `${src}|${receta}|${suelo}|${w}x${h}`;
     const ya = hechas.get(clave);
     if (ya) {
@@ -368,8 +376,6 @@ export function entintar(raiz: ParentNode): Entintador {
       }
       return ya;
     }
-    const paso =
-      receta === "autor" ? PASO_AUTOR : receta === "riso" ? (ch >= 600 ? PASO_RISO_GRANDE : PASO) : ch < ALTO_CHICO ? PASO_CHICO : PASO;
     const promesa = new Promise<string>((bien, mal) => {
       const tarea: Tarea = {
         para: para ? [para] : [],
@@ -383,7 +389,7 @@ export function entintar(raiz: ParentNode): Entintador {
           enCola.delete(clave);
           try {
             if (!ctx) throw new Error("sin lienzo 2D");
-            // otra pose de Astro tiene otra proporción que la caja: manda el alto y el ancho sale de la imagen
+            // otra pose de Nova tiene otra proporción que la caja: manda el alto y el ancho sale de la imagen
             const prop = im.naturalWidth / Math.max(1, im.naturalHeight);
             const wf = Math.abs(prop - w / h) > 0.01 ? Math.max(1, Math.round(h * prop)) : w;
             lienzo.width = wf;
@@ -392,7 +398,7 @@ export function entintar(raiz: ParentNode): Entintador {
             ctx.imageSmoothingQuality = "high";
             ctx.drawImage(im, 0, 0, wf, h);
             const datos = ctx.getImageData(0, 0, wf, h);
-            pasar(datos.data, wf, h, { receta, suelo, nombre: nombreDe(src), celda: paso * escala });
+            pasar(datos.data, wf, h, { receta, suelo, nombre: nombreDe(src), celda });
             ctx.putImageData(datos, 0, 0);
             bien(await aDataUrl(lienzo));
           } catch (e) {
@@ -448,6 +454,7 @@ export function entintar(raiz: ParentNode): Entintador {
             if (!ancho) return;
             anchos.set(img, ancho);
             pedida.set(img, `${src}|${ancho}`);
+            img.dispatchEvent(new Event("tinta")); // `llamas.ts` espera a que la imagen esté impresa para prender el fuego
           })
           .catch(() => undefined);
       },

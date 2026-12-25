@@ -50,10 +50,10 @@ export const en: Content = {
   },
 
   astro: {
-    aria: "Astro, the copilot. Tap him.",
-    ariaAdios: "Astro says goodbye. Tap him.",
-    cuenta: (n, total) => `Astro: ${n} of ${total}`,
-    todas: "You found Astro every time.",
+    aria: "Nova is with you. Tap to change Nova's pose.",
+    ariaAdios: "Nova says goodbye. Tap to change Nova's pose.",
+    cuenta: (n, total) => `Nova: ${n} of ${total}`,
+    todas: "You found Nova every time.",
   },
 
   sello: {
@@ -72,8 +72,8 @@ export const en: Content = {
     boton: "Get your free audit",
     selloAria: "Free audit, in writing, within 48 hours. Request it on WhatsApp",
     sigue: "Start the journey ↓",
-    pistaTacto: "Swipe across the astronaut to turn him.",
-    pista3d: "Move the cursor: the astronaut follows you. Drag to spin the sphere.",
+    pistaTacto: "Swipe across Nova to look around.",
+    pista3d: "Move the cursor: Nova follows you. Drag to spin the sphere.",
     rielAria: "Flight plan",
     riel: ["Liftoff", "Time", "Trades", "Collection in orbit", "Pages", "Quote"],
   },

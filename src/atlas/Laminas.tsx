@@ -31,9 +31,9 @@ function Despegue() {
             Sale con la trama ya puesta para pintarse enseguida; `tinta.ts` la rehace después al tamaño exacto. */}
         <img
           className="cartel"
-          src={atlas("pan-00-tinta.webp")}
-          data-fuente={atlas("pan-00.webp")}
-          data-tinta="riso"
+          src={atlas("nova-giro-00-tinta.webp")}
+          data-fuente={atlas("nova-giro-00.webp")}
+          data-tinta="nova"
           data-pronta=""
           alt=""
           width={820}
@@ -58,9 +58,9 @@ function Despegue() {
             </g>
           </svg>
           <img
-            src={atlas("pan-00-tinta.webp")}
-            data-fuente={atlas("pan-00.webp")}
-            data-tinta="riso"
+            src={atlas("nova-giro-00-tinta.webp")}
+            data-fuente={atlas("nova-giro-00.webp")}
+            data-tinta="nova"
             data-pronta=""
             alt=""
             width={820}

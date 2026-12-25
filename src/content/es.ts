@@ -46,10 +46,10 @@ export const es: Content = {
   },
 
   astro: {
-    aria: "Astro, el copiloto. Tócalo.",
-    ariaAdios: "Astro se despide. Tócalo.",
-    cuenta: (n, total) => `Astro: ${n} de ${total}`,
-    todas: "Encontraste a Astro todas las veces.",
+    aria: "Nova te acompaña. Toca para que cambie de pose.",
+    ariaAdios: "Nova se despide. Toca para que cambie de pose.",
+    cuenta: (n, total) => `Nova: ${n} de ${total}`,
+    todas: "Encontraste a Nova todas las veces.",
   },
 
   sello: {
@@ -68,8 +68,8 @@ export const es: Content = {
     boton: "Pide tu diagnóstico gratis",
     selloAria: "Diagnóstico gratis, por escrito, en 48 horas. Pedirlo por WhatsApp",
     sigue: "Empezar el viaje ↓",
-    pistaTacto: "Desliza sobre el astronauta para girarlo.",
-    pista3d: "Mueve el cursor: el astronauta te sigue. Arrastra para girar la esfera.",
+    pistaTacto: "Desliza sobre Nova para que gire.",
+    pista3d: "Mueve el cursor: Nova te sigue. Arrastra para girar la esfera.",
     rielAria: "Plan de vuelo",
     riel: ["Despegue", "El tiempo", "Oficios", "Colección en órbita", "Páginas", "Cotiza"],
   },

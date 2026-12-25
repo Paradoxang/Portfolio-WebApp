@@ -7,7 +7,7 @@
 //
 // What changed for the real page:
 //  · Three.js comes from the site's own bundle, not from a CDN.
-//  · the astronaut's frames arrive untouched and the night riso is drawn in the shader, on screen pixels, with the
+//  · Nova's seven turns arrive untouched and the ink is drawn in the shader, on screen pixels, with the
 //    screen anchored to the figure: the same dots the still picture under the canvas has, so the handover is clean.
 //  · the lit pieces use the same 3.5 px screen as his renders (src/atlas/tinta.ts).
 //  · everything it creates is released by `soltar()`.
@@ -40,20 +40,43 @@ const CINCO_TINTAS = `
             float calor = smoothstep(.16, .3, c0.r - c0.b) * smoothstep(.5, .66, c0.r);
             gl_FragColor.rgb = mix(frio, fuego, step(.5, calor)); }`;
 
-/* The astronaut of the live site in night riso, as herramientas/tintas-f.py `noche` prints it: a cold ramp with a
-   30 degree screen, a warm one at 75 degrees for the accretion disc, mixed softly by how warm the pixel was.
+/* Nova in ink, the same sums as the `nova` recipe of src/atlas/tinta.ts: a cold ramp with a 30 degree screen for the
+   suit, a warm one at 75 degrees for the fire, mixed softly by how warm the pixel was. The cold curve is opened up so
+   the black suit still shows its folds on the night plate: change it here and there together.
    `p` is in CSS pixels from the top left corner of the figure, the same origin tinta.ts uses for the still picture. */
-const RISO = `
-  const vec3 R_FRIO[5] = vec3[5](vec3(.043, .02, .078), vec3(.165, .078, .4), vec3(.416, .239, .941), vec3(.725, .635, 1.), vec3(.957, .922, .867));
-  const vec3 R_FUEGO[5] = vec3[5](vec3(.239, .055, 0.), vec3(.769, .227, .024), vec3(1., .416, .102), vec3(1., .769, .42), vec3(1., .953, .863));
+const TINTA_NOVA = `
+  const vec3 N_FRIO[5] = vec3[5](vec3(.043, .02, .078), vec3(.165, .078, .4), vec3(.416, .239, .941), vec3(.725, .635, 1.), vec3(.957, .922, .867));
+  const vec3 N_FUEGO[5] = vec3[5](vec3(.239, .055, 0.), vec3(.769, .227, .024), vec3(1., .416, .102), vec3(1., .769, .42), vec3(1., .953, .863));
   float umbral(vec2 p, float grados, float paso){ float a = radians(grados); vec2 q = vec2(p.x * cos(a) + p.y * sin(a), -p.x * sin(a) + p.y * cos(a)) * (6.2832 / paso); return .5 + .25 * (cos(q.x) + cos(q.y)); }
   vec3 rampa5(vec3 cols[5], float l, float th, float filo){ float t = clamp(l, 0., 1.) * 4.; float i = min(floor(t), 3.); int k = int(i); return mix(cols[k], cols[k + 1], smoothstep(-filo, filo, t - i - th)); }
-  vec3 riso(vec3 c, vec2 p, float paso, float filo){
+  vec3 imprime(vec3 c, vec2 p, float paso, float filo){
     float l = dot(c, vec3(.2126, .7152, .0722));
     float cal = step(c.b * .9, c.g) * clamp((c.r - c.b - .157) / .275, 0., 1.) * clamp((c.r - .471) / .235, 0., 1.);
-    vec3 frio = rampa5(R_FRIO, pow(l, .85), umbral(p, 30., paso), filo);
-    vec3 fuego = rampa5(R_FUEGO, pow(l, 1.1), umbral(p, 75., paso), filo);
+    vec3 frio = rampa5(N_FRIO, pow(clamp(l / .85, 0., 1.), .66), umbral(p, 30., paso), filo);
+    vec3 fuego = rampa5(N_FUEGO, pow(l, 1.1), umbral(p, 75., paso), filo);
     return mix(frio, fuego, cal); }`;
+
+/* Nova's head, alive. `lee` says where to read a turn so that three things happen at once, with nothing downloaded:
+    · the flames run up around the ball (the waves of the kit, _fuente/scripts/anima.py);
+    · between two turns the ball and the eyes slide from one to the other, so the head turns instead of dissolving;
+    · the eyes give a little towards the cursor (`uMira`).
+   Everything is measured from the centre of the ball, in heights of the picture, y down. */
+const CABEZA = `
+  uniform sampler2D mapA, mapB; uniform float uMix, uGira, uBola, uBolaD, uT; uniform vec2 uOjoD, uMira;
+  const float R_BOLA = .1823, Y_BOLA = .5553, PROP = .7475, TAU = 6.2832;
+  vec2 desde(vec2 uv){ return vec2((uv.x - uBola) * PROP, 1. - uv.y - Y_BOLA); }
+  vec2 lee(vec2 uv, float k){
+    vec2 q = desde(uv); float d = length(q), s = (d - R_BOLA) / R_BOLA, a = atan(q.x, -q.y);
+    float w = smoothstep(0., .55, s) * (1. - smoothstep(.42, .86, q.y / R_BOLA)); s = clamp(s, 0., 2.);
+    float lat = sin(TAU * (1.15 * s - uT) + a * 3.) * .075 + sin(TAU * (2.1 * s - 1.5 * uT) - a * 5.1 + 1.3) * .034 + sin(TAU * .5 * (s - uT) + a * 5.) * .03;
+    float est = ((sin(4.71 * uT + a * 4.) * .6 + sin(7.85 * uT - a * 7. + .8) * .4) * .13) * s;
+    float dt = lat * R_BOLA * w, dr = est * R_BOLA * w, sn = sin(a), cs = cos(a);
+    float cab = 1. - smoothstep(1.02, 1.55, q.y / R_BOLA);
+    q -= vec2(dt * cs + dr * sn, dt * sn - dr * cs) + vec2(uBolaD * k * cab, 0.) + (uOjoD * k + uMira) * max(0., 1. - d * d / (R_BOLA * R_BOLA)) * 1.25;
+    return vec2(q.x / PROP + uBola, 1. - q.y - Y_BOLA); }
+  // both turns at once: the colour is weighed by what each one covers, and .a is how much of the ink is down (1 where the two agree)
+  vec4 nova(vec2 uv){ vec4 a = texture2D(mapA, lee(uv, uGira)), b = texture2D(mapB, lee(uv, uGira - 1.));
+    float ca = step(.4, a.a) * (1. - uMix), cb = step(.4, b.a) * uMix; return vec4((a.rgb * ca + b.rgb * cb) / max(ca + cb, .001), ca + cb); }`;
 
 class Circunferencia extends THREE.Curve {
   constructor(R) { super(); this.R = R; }
@@ -188,7 +211,7 @@ export function crearEscenas(m) {
   // a piece and its base pose live in two nested groups: the outer one is turned by time and by the visitor
   function pieza(nombre, mt) { const p = FABRICA[nombre](mt), eje = new THREE.Group(); eje.add(p.g); return { eje, anima: p.anima }; }
 
-  /* ---------- I · the armillary sphere: his astronaut turns to follow you inside it ---------- */
+  /* ---------- I · the armillary sphere: Nova turns to follow you inside it ---------- */
   function crearEsfera() {
     const escena = $('#l1 .escena'), canvas = $('#c-esfera'), pista = $('#l1 .pista-3d'), cartel = $('#l1 .cartel');
     const renderer = lienzo(canvas), scene = nuevaEscena(), cam = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
@@ -229,38 +252,46 @@ export function crearEscenas(m) {
       { aro: aroB, n: 'cristal', k: 0.38, fase: 2.6, vel: -0.18, R: 3.02 },
     ].map((p) => { Object.assign(p, pieza(p.n, mat)); p.eje.scale.setScalar(0.001); p.eje.traverse((o) => { o.renderOrder = 2; }); p.aro.add(p.eje); return p; });
 
-    // the astronaut of the live site, seven angles; the two nearest the cursor dissolve into each other and the result is printed
+    // Nova, seven turns of the head; two neighbours are joined into one while it goes from one to the other (see CABEZA), and the result is printed
     const ANG = ['l90', 'l60', 'l30', '00', 'r30', 'r60', 'r90'];
-    const BH = [[0.411, 0.38], [0.415, 0.387], [0.45, 0.369], [0.486, 0.36], [0.579, 0.364], [0.602, 0.368], [0.628, 0.372]]; // black hole centre in each frame
-    // the front view comes first (the still picture under the canvas already shows it); the other six angles are fetched once he is on screen
-    const cargar = (a, hecho) => { const t = cargador.load(`/atlas/pan-${a}.webp`, (x) => { if (!m.vivo()) return; renderer.initTexture(x); hecho(t); }); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; texturas.push(t); return t; };
+    const BOLA = [0.4415, 0.4715, 0.5, 0.5, 0.5065, 0.5285, 0.5537];   // centre of the ball in each turn, across the picture (its height is the same in all)
+    const OJO = [[0.293, 0.561], [0.404, 0.562], [0.467, 0.573], [0.618, 0.553], [0.697, 0.56], [0.745, 0.566], [0.745, 0.559]];   // the eye the camera goes for
+    // how far the eyes travel from each turn to the next: both eyes, or the one the two turns share at the ends
+    const PASO_OJO = [[0.111, 0.001], [0.055, 0.0055], [0.1165, -0.012], [0.1055, -0.005], [0.0715, 0.0075], [0.14, -0.009]];
+    // the front view comes first (the still picture under the canvas already shows it); the other six turns are fetched once Nova is on screen
+    const cargar = (a, hecho) => { const t = cargador.load(`/atlas/nova-giro-${a}.webp`, (x) => { if (!m.vivo()) return; renderer.initTexture(x); hecho(t); }); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; texturas.push(t); return t; };
+    // where the eyes are along the seven turns, measured from the ball: with it they can go on looking between two turns
+    const MIRADA = PASO_OJO.reduce((v, [x, y], i) => [...v, [v[i][0] + x - BOLA[i + 1] + BOLA[i], v[i][1] + y]], [[0, 0]]);
+    const mirada = (f, e) => { const i = clamp(Math.floor(f), 0, 5); return lerp(MIRADA[i][e], MIRADA[i + 1][e], f - i); };
     let frente = false, vivo = false;
-    const t00 = cargar('00', () => { frente = true; }), pans = ANG.map(() => t00);
-    // AH, the centre (0.42 of the half width) and the radius below are mirrored by .cartel in atlas.css: change them together
-    const AH = 10, AW = (AH * 820) / 1097;
-    const astroMat = new THREE.ShaderMaterial({
-      uniforms: { mapA: { value: pans[3] }, mapB: { value: pans[3] }, uMix: { value: 0 }, uCelda, uOrigen: { value: new THREE.Vector2() }, uPr: { value: pr }, uPaso: { value: 5 } }, vertexShader: VERT,
+    const t00 = cargar('00', () => { frente = true; }), giros = ANG.map(() => t00);
+    // AH, the centre (0.42 of the half width), the height of the ball and BAJA are mirrored by .cartel in atlas.css: change them together
+    const AH = 8.9, AW = (AH * 820) / 1097, PROP = 0.7475, Y_BOLA = 0.5553, BAJA = 0.35;   // BAJA: the ball sits a little under the centre, so ball and flames are centred
+    const novaMat = new THREE.ShaderMaterial({
+      uniforms: { mapA: { value: t00 }, mapB: { value: t00 }, uMix: { value: 0 }, uGira: { value: 0 }, uBola: { value: 0.5 }, uBolaD: { value: 0 }, uOjoD: { value: new THREE.Vector2() },
+        uMira: { value: new THREE.Vector2() }, uT: { value: 0 }, uCelda, uOrigen: { value: new THREE.Vector2() }, uPr: { value: pr }, uPaso: { value: 5 } }, vertexShader: VERT,
       // the bust dissolves into dots at the bottom instead of ending in a cut
-      fragmentShader: `uniform sampler2D mapA, mapB; uniform float uMix, uCelda, uPr, uPaso; uniform vec2 uOrigen; varying vec2 vUv; ${TRAMA} ${RISO}
-        void main(){ vec4 c = mix(texture2D(mapA, vUv), texture2D(mapB, vUv), uMix); if (c.a < .4) discard;
-          float f = smoothstep(.02, .24, vUv.y); if (trama(uCelda) > f * .76) discard;
+      fragmentShader: `uniform float uCelda, uPr, uPaso; uniform vec2 uOrigen; varying vec2 vUv; ${TRAMA} ${TINTA_NOVA} ${CABEZA}
+        void main(){ vec4 c = nova(vUv); if (c.a < .02) discard;
           vec2 p = vec2(gl_FragCoord.x - uOrigen.x, uOrigen.y - gl_FragCoord.y) / uPr;
-          gl_FragColor = vec4(riso(c.rgb, p, uPaso, 1.1 / (uPaso * uPr)), 1.0); }`,
+          if (c.a < .98 && umbral(p, 45., uPaso) > c.a) discard;   // what only one of the two turns has comes and goes as dots
+          float f = smoothstep(0., .1, vUv.y); if (trama(uCelda) > f * .76) discard;
+          gl_FragColor = vec4(imprime(c.rgb, p, uPaso, 1.1 / (uPaso * uPr)), 1.0); }`,
     });
-    const astro = new THREE.Mesh(new THREE.PlaneGeometry(AW, AH), astroMat);
-    astro.position.y = -(0.5 - 0.36) * AH; astro.visible = false;
-    raiz.add(astro);
-    // the rings never cross the visor: a copy of his helmet, drawn only into the depth buffer and nearer than any ring,
-    // hides whatever passes in front of the head. The rings still pass in front of his chest, so he stays inside the sphere.
-    const casco = new THREE.Mesh(astro.geometry, new THREE.ShaderMaterial({
-      uniforms: astroMat.uniforms, vertexShader: VERT, colorWrite: false,
-      fragmentShader: `uniform sampler2D mapA, mapB; uniform float uMix; varying vec2 vUv;
-        void main(){ if (mix(texture2D(mapA, vUv).a, texture2D(mapB, vUv).a, uMix) < .4 || length((vUv - vec2(.48, .68)) * vec2(.7475, 1.)) > .196) discard; gl_FragColor = vec4(0.); }`,
+    const nova = new THREE.Mesh(new THREE.PlaneGeometry(AW, AH), novaMat);
+    nova.position.y = (Y_BOLA - 0.5) * AH - BAJA; nova.visible = false;
+    raiz.add(nova);
+    // the rings never cross the head: a copy of the ball and its flames, drawn only into the depth buffer and nearer than
+    // any ring, hides whatever passes in front of them. The rings still pass in front of the suit, so Nova stays inside the sphere.
+    const casco = new THREE.Mesh(nova.geometry, new THREE.ShaderMaterial({
+      uniforms: novaMat.uniforms, vertexShader: VERT, colorWrite: false,
+      fragmentShader: `varying vec2 vUv; ${CABEZA}
+        void main(){ vec2 q = desde(vUv); if ((length(q) > .192 && q.y > .1) || nova(vUv).a < .5) discard; gl_FragColor = vec4(0.); }`,
     }));
     casco.matrixAutoUpdate = false; casco.renderOrder = 1; casco.visible = false; scene.add(casco);
     const mEsc = new THREE.Matrix4(), mTras = new THREE.Matrix4(), CERCA = 0.62;
 
-    let escala = 1, cxPx = 0, cyPx = 0, rPx = 0, wPx = 1, hPx = 1;
+    let escala = 1, cxPx = 0, cyPx = 0, rPx = 0, wPx = 1, hPx = 1, ballPx = 0;
     function ajustar() {
       const r = escena.getBoundingClientRect(); if (!r.width) return;
       renderer.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; cam.updateProjectionMatrix();
@@ -271,14 +302,15 @@ export function crearEscenas(m) {
       wPx = r.width * pr; hPx = r.height * pr;
       // the same step between dots the still picture got from tinta.ts: 5 px, or 3.5 when the figure is small
       const alto = cartel ? cartel.clientHeight : 0;
-      astroMat.uniforms.uPaso.value = alto && alto < 600 ? 3.5 : 5;
+      novaMat.uniforms.uPaso.value = alto && alto < 600 ? 3.5 : 5;
+      ballPx = (BAJA * escala * r.height) / (2 * mAlto);
     }
     const enEsfera = (e) => Math.hypot(e.clientX - cxPx, e.clientY - cyPx) < rPx * 1.04;
 
-    let objetivo = 0, giro = 0, ultimoPuntero = -1e9, yaw = 0, pitch = 0, vyaw = 0, vpitch = 0;
+    let objetivo = 0, giro = 0, vuelta = 3, meta = 3, alza = 0, altura = 0, ultimoPuntero = -1e9, yaw = 0, pitch = 0, vyaw = 0, vpitch = 0;
     let avisada = false;
     oir(escena, 'pointermove', (e) => {
-      objetivo = clamp((e.clientX - cxPx) / (innerWidth * 0.42), -1, 1); ultimoPuntero = performance.now();
+      objetivo = clamp((e.clientX - cxPx) / (innerWidth * 0.42), -1, 1); alza = clamp((e.clientY - cyPx - ballPx) / (innerHeight * 0.5), -1, 1); ultimoPuntero = performance.now();
       canvas.style.cursor = enEsfera(e) ? '' : 'default';
       if (!avisada) { avisada = true; m.luego(() => pista.classList.add('usada'), 7000); }   // the hint has been read: it leaves the plate
     });
@@ -300,14 +332,24 @@ export function crearEscenas(m) {
       // the still picture hands over to the WebGL figure once the front view is in and the entrance is done
       if (frente && !casco.visible) casco.visible = true;   // on from the first stroke: the poster under the canvas has the same outline
       if (!vivo && frente && (t - t0 > 1.3 || p > 0.02)) {
-        vivo = astro.visible = true; html.classList.add('viva');
-        ANG.forEach((a, i) => { if (i !== 3) cargar(a, (tx) => { pans[i] = tx; }); });
+        vivo = nova.visible = true; html.classList.add('viva');
+        ANG.forEach((a, i) => { if (i !== 3) cargar(a, (tx) => { giros[i] = tx; }); });
       }
-      // look at the cursor; with no cursor, he looks around by himself
-      if (performance.now() - ultimoPuntero > 3500) objetivo = Math.sin(t * 0.45) * 0.55;
-      giro = vivo ? lerp(giro, objetivo, 1 - Math.pow(0.004, dt)) : 0;
-      const f = (giro * 0.5 + 0.5) * 6, i0 = clamp(Math.floor(f), 0, 5), mz = suave(0.25, 0.75, f - i0);
-      astroMat.uniforms.mapA.value = pans[i0]; astroMat.uniforms.mapB.value = pans[i0 + 1]; astroMat.uniforms.uMix.value = mz;
+      // look at the cursor; with no cursor, Nova looks around. As the dive begins the face comes to the front, to be entered by the eye
+      if (performance.now() - ultimoPuntero > 3500) { objetivo = Math.sin(t * 0.45) * 0.55; alza = Math.sin(t * 0.31 + 1) * 0.5; }
+      const defrente = 1 - suave(0.05, 0.26, p), sigue = 1 - Math.pow(0.004, dt), u = novaMat.uniforms;
+      giro = vivo ? lerp(giro, objetivo * defrente, sigue) : 0; altura = vivo ? lerp(altura, alza * defrente, sigue) : 0;
+      // the head is always one of the seven turns, clean; it changes to the next in a blink and stops short of the profile, so both eyes are always in sight; and in between the eyes do the looking
+      const f = clamp((giro * 0.5 + 0.5) * 6, 1.25, 4.75); if (Math.abs(f - meta) > 0.58) meta = Math.round(f);
+      vuelta += clamp(meta - vuelta, -dt / 0.16, dt / 0.16);
+      const i0 = clamp(Math.floor(vuelta), 0, 5), mz = clamp(vuelta - i0), my = mirada(f, 1) - mirada(vuelta, 1) + altura * 0.034;
+      // in a fast sweep the eyes wait for the head: any further and they would fold the ball over itself
+      const tope = 0.085 - (MIRADA[i0 + 1][0] - MIRADA[i0][0]) * Math.min(mz, 1 - mz), mx = clamp(mirada(f, 0) - mirada(vuelta, 0), -tope, tope);
+      u.mapA.value = giros[i0]; u.mapB.value = giros[i0 + 1]; u.uMix.value = suave(0.05, 0.95, mz); u.uGira.value = mz;
+      u.uBola.value = lerp(BOLA[i0], BOLA[i0 + 1], mz); u.uBolaD.value = (BOLA[i0 + 1] - BOLA[i0]) * PROP;
+      u.uOjoD.value.set((MIRADA[i0 + 1][0] - MIRADA[i0][0]) * PROP, MIRADA[i0 + 1][1] - MIRADA[i0][1]);
+      u.uMira.value.set(mx * PROP, my);
+      u.uT.value = t;   // the fire of the head
       // rings: time, drag with inertia, and the scroll
       yaw += vyaw; pitch = clamp(pitch + vpitch, -0.9, 0.9);
       const roce = agarrado() ? 0.7 : 0.955; vyaw *= roce; vpitch *= roce;
@@ -319,17 +361,17 @@ export function crearEscenas(m) {
         const a = q.fase + t * q.vel + p * 3; q.eje.position.set(Math.cos(a) * q.R, Math.sin(a) * q.R, 0);
         q.eje.rotation.set(t * 0.31 + i, t * 0.47 + i * 2, 0); q.anima(t);
       });
-      // the dive: the camera goes for the black hole in the visor, and the hole opens onto the next plate
-      astro.updateWorldMatrix(true, false);
-      p3.set((lerp(BH[i0][0], BH[i0 + 1][0], mz) - 0.5) * AW, (0.5 - lerp(BH[i0][1], BH[i0 + 1][1], mz)) * AH, 0.02); astro.localToWorld(p3);
+      // the dive: the camera goes for one of Nova's eyes, and the eye opens onto the next plate
+      nova.updateWorldMatrix(true, false);
+      p3.set((lerp(OJO[i0][0], OJO[i0 + 1][0], mz) + mx - 0.5) * AW, (0.5 - lerp(OJO[i0][1], OJO[i0 + 1][1], mz) - my) * AH, 0.02); nova.localToWorld(p3);
       const ez = suave(0.3, 1, p);
       cam.position.set(p3.x * ez * 0.85, p3.y * ez * 0.85, 10 - ez * 3.4);
       cam.updateMatrixWorld();
-      // the screen of the riso hangs from the top left corner of the figure, as it does on the still picture
-      esq.set(-AW / 2, AH / 2, 0); astro.localToWorld(esq); esq.project(cam);
-      astroMat.uniforms.uOrigen.value.set((esq.x * 0.5 + 0.5) * wPx, (esq.y * 0.5 + 0.5) * hPx);
-      // the helmet mask is the figure shrunk toward the eye: same outline on screen, nearer than the rings
-      casco.matrix.copy(astro.matrixWorld).premultiply(mEsc.makeScale(CERCA, CERCA, CERCA))
+      // the screen of the ink hangs from the top left corner of the figure, as it does on the still picture
+      esq.set(-AW / 2, AH / 2, 0); nova.localToWorld(esq); esq.project(cam);
+      novaMat.uniforms.uOrigen.value.set((esq.x * 0.5 + 0.5) * wPx, (esq.y * 0.5 + 0.5) * hPx);
+      // the mask of the head is the figure shrunk toward the camera: same outline on screen, nearer than the rings
+      casco.matrix.copy(nova.matrixWorld).premultiply(mEsc.makeScale(CERCA, CERCA, CERCA))
         .premultiply(mTras.makeTranslation(cam.position.x * (1 - CERCA), cam.position.y * (1 - CERCA), cam.position.z * (1 - CERCA)));
       casco.matrixWorldNeedsUpdate = true;
       s3.copy(p3).project(cam);
