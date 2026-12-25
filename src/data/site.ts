@@ -18,7 +18,7 @@ export const contact = {
   whatsappNumber: "573189819384",
   instagram: "https://instagram.com/paradoxxan",
   github: "https://github.com/Paradoxang",
-  facebook: "https://www.facebook.com/profile.php?id=61591547326067",
+  facebook: "https://www.facebook.com/profile.php?id=61591899361015",
   domain: "doxdesigns.dev",
   /** Coordenadas de Cali, para los datos estructurados de negocio local. */
   geo: { lat: 3.4516, lng: -76.532 },
