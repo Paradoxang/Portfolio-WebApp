@@ -441,20 +441,21 @@ export const es: Content = {
       },
       rotulo: "Legal",
       h1: "Política de **privacidad**",
-      updated: "Última actualización: septiembre de 2026",
+      updated: "Última actualización: diciembre de 2026",
       intro:
         "Esta política explica qué datos personales trata Santiago Alejandro Miranda Ortiz (Dox Designs), con domicilio en Cali, Colombia, cuando visitas doxdesigns.dev o te pones en contacto, y cómo puedes ejercer tus derechos conforme a la Ley 1581 de 2012 y el Decreto 1377 de 2013.",
       sections: [
         {
           title: "Responsable del tratamiento",
           body: [
-            "Santiago Alejandro Miranda Ortiz, que opera bajo el nombre comercial Dox Designs, en Cali (Valle del Cauca), Colombia. Correo de contacto: santiago.miranda.trabajo@gmail.com.",
+            "Santiago Alejandro Miranda Ortiz, que opera bajo el nombre comercial Dox Designs, en Cali (Valle del Cauca), Colombia. Dirección: Avenida 15 Oeste # 19-360. Teléfono: +57 318 981 9384. Correo de contacto: santiago.miranda.trabajo@gmail.com.",
           ],
         },
         {
           title: "Qué datos se recogen y para qué",
           body: [
             "**Datos de contacto que tú envías.** Cuando escribes por WhatsApp, correo o el formulario del sitio, recibo el nombre, el negocio, el plan de interés y el mensaje que decides incluir. El formulario no guarda nada en el sitio: compone el mensaje y lo abre en tu WhatsApp o en tu aplicación de correo. Uso esos datos únicamente para responderte y preparar una propuesta.",
+            "**Conversaciones de trabajo.** Si respondes un correo mío o me escribes por WhatsApp, guardo en una hoja de seguimiento, en mi computador, el negocio, el canal, las fechas y lo que me cuentas de tu negocio. Lo uso para responderte, para volver a escribirte si lo aceptaste y para prepararte una propuesta. Para redactar las respuestas me apoyo en una herramienta de inteligencia artificial (Claude, de la empresa estadounidense Anthropic). Reviso y envío cada mensaje yo mismo. No publico lo que me escribes sin tu permiso por escrito.",
             "**Datos de navegación.** El sitio usa Google Analytics 4 y el píxel de Meta para saber cuántas personas lo visitan, desde dónde y qué páginas miran, y para medir campañas. Estas herramientas usan identificadores y cookies propios; no recibo tu nombre ni tu dirección a través de ellas.",
           ],
         },

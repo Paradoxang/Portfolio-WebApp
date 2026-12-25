@@ -443,20 +443,21 @@ export const en: Content = {
       },
       rotulo: "Legal",
       h1: "Privacy **policy**",
-      updated: "Last updated: September 2026",
+      updated: "Last updated: December 2026",
       intro:
         "This policy explains what personal data Santiago Alejandro Miranda Ortiz (Dox Designs), based in Cali, Colombia, processes when you visit doxdesigns.dev or get in touch, and how you can exercise your rights. It's written to meet Colombia's Law 1581 of 2012 and to follow the principles of the GDPR and the CCPA for visitors from the EU, the UK and the US.",
       sections: [
         {
           title: "Who is responsible",
           body: [
-            "Santiago Alejandro Miranda Ortiz, trading as Dox Designs, in Cali (Valle del Cauca), Colombia. Contact: santiago.miranda.trabajo@gmail.com.",
+            "Santiago Alejandro Miranda Ortiz, trading as Dox Designs, in Cali (Valle del Cauca), Colombia. Address: Avenida 15 Oeste # 19-360. Phone: +57 318 981 9384. Contact: santiago.miranda.trabajo@gmail.com.",
           ],
         },
         {
           title: "What data is collected and why",
           body: [
             "**Contact details you send.** When you write via WhatsApp, email or the site's form, I receive the name, business, plan of interest and message you choose to include. The form stores nothing on the site: it composes the message and opens it in your WhatsApp or your email app. I use that data only to reply to you and prepare a proposal. The legal basis is your request (pre-contractual steps) and, once we work together, the contract.",
+            "**Work conversations.** If you reply to an email of mine or write to me on WhatsApp, I keep a follow-up sheet on my computer with the business, the channel, the dates and what you tell me about your business. I use it to reply to you, to write to you again if you agreed to it, and to prepare a proposal. To draft the replies I use an artificial intelligence tool (Claude, from the US company Anthropic). I review and send every message myself. I don't publish what you write to me without your written permission.",
             "**Browsing data.** The site uses Google Analytics 4 and the Meta pixel to know how many people visit, from where and which pages they view, and to measure campaigns. These tools use their own identifiers and cookies; I don't receive your name or address through them. The legal basis is legitimate interest in understanding how the site is used.",
           ],
         },
