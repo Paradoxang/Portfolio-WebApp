@@ -16,7 +16,7 @@ export const contact = {
   phoneHref: "tel:+573189819384",
   /** Solo el número: el mensaje lo pone cada idioma. */
   whatsappNumber: "573189819384",
-  instagram: "https://instagram.com/paradoxxan",
+  instagram: "https://instagram.com/doxdesignsco",
   github: "https://github.com/Paradoxang",
   facebook: "https://www.facebook.com/profile.php?id=61591899361015",
   domain: "doxdesigns.dev",

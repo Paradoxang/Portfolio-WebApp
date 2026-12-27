@@ -96,7 +96,7 @@ Vercel autodetecta Vite (`npm run build` → `dist`). `cleanUrls` sirve
 
 - WhatsApp: +57 318 981 9384
 - Email: santiago.miranda.trabajo@gmail.com
-- Instagram: [@paradoxxan](https://instagram.com/paradoxxan) · GitHub: [@Paradoxang](https://github.com/Paradoxang)
+- Instagram: [@doxdesignsco](https://instagram.com/doxdesignsco) · GitHub: [@Paradoxang](https://github.com/Paradoxang)
 
 ---
 
